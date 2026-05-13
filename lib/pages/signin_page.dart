@@ -46,11 +46,14 @@ class _SigninPageState extends State<SigninPage> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
+                  const SizedBox(
+                    height: 35,
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 25),
                     child: Container(
-                      height: 195,
-                      width: 320,
+                      height: 180,
+                      width: 220,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(25),
                         //color: colors.surface,
@@ -61,13 +64,13 @@ class _SigninPageState extends State<SigninPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  // const SizedBox(height: 5),
                   Text(
                     'Welcom Back',
                     style: TextStyle(
-                      fontSize: 36,
+                      fontSize: 26,
                       fontFamily: fontFamily,
-                      color: colors.onBackground,
+                      color: colors.onBackground.withOpacity(0.9),
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.2,
                     ),
@@ -76,21 +79,21 @@ class _SigninPageState extends State<SigninPage> {
                   Text(
                     'Sign in to continue your journey',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontFamily: fontFamily,
-                      color: colors.onSurface,
+                      color: colors.onSurface.withOpacity(0.9),
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 5),
                   const CustomSigininData(),
                   const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
                         child: Divider(
-                          indent: 29,
+                          indent: 45,
                           thickness: 2,
                           color: colors.onBackground.withOpacity(0.3),
                         ),
@@ -107,14 +110,14 @@ class _SigninPageState extends State<SigninPage> {
                       ),
                       Expanded(
                         child: Divider(
-                          endIndent: 32,
+                          endIndent: 45,
                           thickness: 2,
                           color: colors.onBackground.withOpacity(0.3),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 15),
+                  const SizedBox(height: 10),
                   BlocConsumer<GoogleSigninCubit, GoogleSigninState>(
                     listener: (context, state) {
                       if (state is GoogleSigninSuccess) {
@@ -128,7 +131,7 @@ class _SigninPageState extends State<SigninPage> {
                     builder: (context, state) {
                       final isLoading = state is GoogleSigninLoading;
                       return SizedBox(
-                        width: 330,
+                        width: 300,
                         child: CustomButtom(
                           backgroundColor: colors.surface,
                           text:

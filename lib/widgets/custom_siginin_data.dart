@@ -30,23 +30,12 @@ class _CustomSigininDataState extends State<CustomSigininData> {
     return Form(
       key: formKey,
       child: GlassCont(
-        top: BorderSide(
+        backgroundColor: colors.background.withOpacity(0.7),
+        width: 300,
+        border: Border.all(
           color: colors.onBackground.withOpacity(0.4),
-          width: 1.5,
+          width: 2,
         ),
-        bottom: BorderSide(
-          color: colors.onBackground.withOpacity(0.4),
-          width: 1.5,
-        ),
-        right: BorderSide(
-          color: colors.onBackground.withOpacity(0.4),
-          width: 1.5,
-        ),
-        left: BorderSide(
-          color: colors.onBackground.withOpacity(0.4),
-          width: 1.5,
-        ),
-        //padding: EdgeInsets.symmetric(horizontal: 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -115,18 +104,21 @@ class _CustomSigininDataState extends State<CustomSigininData> {
               ),
             ),
             const SizedBox(height: 5),
-            Align(
-              alignment: Alignment.centerRight,
-              child: GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, ForgotPassPage.id);
-                },
-                child: Text(
-                  'Forgot Password ?',
-                  style: TextStyle(
-                    color: colors.onBackground,
-                    fontSize: 14,
-                    fontFamily: fontFamily,
+            Padding(
+              padding: const EdgeInsets.only(right: 2),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamed(context, ForgotPassPage.id);
+                  },
+                  child: Text(
+                    'Forgot Password ?',
+                    style: TextStyle(
+                      color: colors.onBackground,
+                      fontSize: 14,
+                      fontFamily: fontFamily,
+                    ),
                   ),
                 ),
               ),

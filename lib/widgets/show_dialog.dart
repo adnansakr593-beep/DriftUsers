@@ -7,6 +7,7 @@ void customDialog(BuildContext context, ColorScheme colors) {
   showDialog(
     context: context,
     builder: (dialogContext) => GlassCont(
+      border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 2),
       padding: const EdgeInsets.symmetric(horizontal: 55, vertical: 250),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -67,14 +67,15 @@ class DrawerLists extends StatelessWidget {
             ),
             SizedBox(width: sizedBoxWidth ?? 15),
             if (icon != null) ...[
-              Container(
-                padding: paddingSecondCont ?? const EdgeInsets.all(15),
-                decoration: BoxDecoration(
-                  color: colors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: icon!,
-              ),
+              icon!
+              // Container(
+              //   padding: paddingSecondCont ?? const EdgeInsets.all(15),
+              //   decoration: BoxDecoration(
+              //     color: colors.primary.withOpacity(0.1),
+              //     borderRadius: BorderRadius.circular(10),
+              //   ),
+              //   child: icon!,
+              // ),
             ],
             if (child != null) ...[child!],
           ],

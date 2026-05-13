@@ -35,17 +35,19 @@ class _CustomButtomState extends State<CustomButtom> {
     return GestureDetector(
       onTap: widget.onTap,
       child: Container(
-        
         height: 55,
-        width: double.infinity,
         decoration: BoxDecoration(
-          color: widget.backgroundColor,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: widget.borderColor ?? colors.primary.withOpacity(0.7),
-            width: 2.0,
-          ),
-        ),
+            boxShadow: [
+              BoxShadow(
+                  color: colors.background.withOpacity(0.5),
+                  blurStyle: BlurStyle.inner),
+            ],
+            borderRadius: BorderRadius.circular(22),
+            color: colors.onSurface.withOpacity(0.15),
+            border: Border.all(
+              color: colors.onBackground.withOpacity(0.4),
+              width: 1.5,
+            )),
         child: Row(
           mainAxisAlignment:
               widget.mainAxisAlignment ?? MainAxisAlignment.center,

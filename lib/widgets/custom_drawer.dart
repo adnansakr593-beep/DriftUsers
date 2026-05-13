@@ -53,7 +53,8 @@ class CustomDrawer extends StatelessWidget {
           DrawerLists(
             title: 'History',
             width: 220,
-            icon: Icon(Icons.history, color: colors.background, size: 30),
+            icon: Icon(Icons.history,
+                color: colors.onSurface.withOpacity(0.8), size: 30),
             onTap: () {
               Navigator.pushNamed(context, HistoryPage.id);
             },
@@ -65,7 +66,7 @@ class CustomDrawer extends StatelessWidget {
             width: 220,
             icon: Icon(
               Icons.info_outline_rounded,
-              color: colors.background,
+              color: colors.onSurface.withOpacity(0.8),
               size: 30,
             ),
             onTap: () {
@@ -80,7 +81,7 @@ class CustomDrawer extends StatelessWidget {
             onTap: () => confirmeLogOut(context, colors),
             icon: Icon(
               Icons.logout_rounded,
-              color: colors.background,
+              color: colors.onSurface.withOpacity(0.8),
               size: 30,
             ),
           ),

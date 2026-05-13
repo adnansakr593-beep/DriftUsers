@@ -12,6 +12,7 @@ class GlassCont extends StatelessWidget {
   final BorderSide? top;
   final BorderSide? bottom;
   final BoxBorder? border;
+  final Color? backgroundColor;
   const GlassCont(
       {super.key,
       this.child,
@@ -21,7 +22,8 @@ class GlassCont extends StatelessWidget {
       this.top,
       this.bottom,
       this.right,
-      this.left, this.border});
+      this.left,
+      this.border, this.backgroundColor});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class GlassCont extends StatelessWidget {
             decoration: BoxDecoration(
               boxShadow: [
                 BoxShadow(
-                  color: colors.background.withOpacity(0.5),
+                  color: backgroundColor?? colors.background.withOpacity(0.5),
                   blurRadius: 40,
                   spreadRadius: 5,
                 ),
