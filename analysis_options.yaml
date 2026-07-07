@@ -11,6 +11,7 @@ analyzer:
   errors:
     deprecated_member_use: ignore
     avoid_print: ignore
+    prefer_const_literals_to_create_immutables: ignore ignore
 include: package:flutter_lints/flutter.yaml
 
 linter:

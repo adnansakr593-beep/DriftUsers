@@ -1,121 +1,6 @@
-# name: drift_app
-# description: "A new Flutter project."
-
-# publish_to: 'none' 
-
-# version: 1.0.0+1
-
-# environment:
-#   sdk: ^3.6.2
-
-
-# # dependencies:
-# #   flutter:
-# #     sdk: flutter
-
-# #   cupertino_icons: ^1.0.8
-# #   flutter_native_splash: ^2.4.3
-# #   flutter_launcher_icons: ^0.14.4
-# #   font_awesome_flutter: ^10.7.0
-# #   flutter_bloc: ^9.1.1
-# #   firebase_core: ^4.4.0
-# #   firebase_auth: ^6.2.0
-# #   cloud_firestore: ^6.1.3
-# #   google_sign_in: ^6.2.1
-# #   latlong2: ^0.9.1
-# #   geolocator: ^14.0.2
-# #   flutter_map: ^8.2.2
-
-# dependencies:
-#   flutter:
-#     sdk: flutter
-
-#   cupertino_icons: ^1.0.8
-#   flutter_native_splash: ^2.4.3
-#   flutter_launcher_icons: ^0.14.4
-#   font_awesome_flutter: ^10.7.0
-#   flutter_bloc: ^9.1.1
-#   firebase_core: ^4.4.0
-#   firebase_auth: ^6.2.0
-#   cloud_firestore: ^6.1.3
-#   google_sign_in: ^6.2.1
-#   latlong2: ^0.9.1
-#   geolocator: ^14.0.2
-#   flutter_map: ^8.2.2
-#   http: ^1.2.0
-#   google_nav_bar: ^5.0.7
-#   image_picker: 1.2.1
-#   file_picker: 8.3.7
-#   path_provider: ^2.1.5
-#   shared_preferences: ^2.5.4
-#   animations: ^2.1.1
-
-# dev_dependencies:
-#   flutter_test:
-#     sdk: flutter
-
-#   flutter_lints: ^6.0.0
-
-# # For information on the generic Dart part of this file, see the
-# # following page: https://dart.dev/tools/pub/pubspec
-
-# # The following section is specific to Flutter packages.
-# flutter:
-#   uses-material-design: true
-
-#   assets:
-#     - assets/images/
-
-#   fonts:
-#     - family: SpaceGrotesk
-#       fonts:
-#         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Regular.ttf
-#           weight: 400
-#         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Light.ttf  
-#           weight: 500
-#         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-SemiBold.ttf
-#           weight: 700
-#           style: italic
-#         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Bold.ttf
-#           weight: 900
-
-# flutter_native_splash:
-#   color: "#04091C"
-#   image: assets/images/logo03.png 
-#   fullscreen: true
-
-#   android: true
-#   ios: true
-#   web: false
-
-#   # android_gravity: fill
-#   # ios_content_mode: scaleToFill
-
-#   android_12:
-#     image: assets/images/logo03.png
-#     icon_background_color: "#04091C"
-#     image_dark: assets/images/logo03.png
-#     # image_android_gravity: fill
-
-#   branding: assets/images/logo03.png
-#   branding_mode: bottom
-
-# flutter_launcher_icons:
-#   android: true
-#   ios: true
-#   image_path: "assets/images/logo03.png"
-#   adaptive_icon_background: "#04091C"
-#   adaptive_icon_foreground: "assets/images/logo03.png"
-#   remove_alpha_ios: true
-#   min_sdk_android: 21
-#   android_icon_name: "ic_launcher"
-
-
 name: drift_app
-description: "A new Flutter project."
-
-publish_to: 'none' 
-
+description: "Drift ride-hailing user app."
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
@@ -125,54 +10,80 @@ dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
-  flutter_native_splash: ^2.4.3
-  flutter_launcher_icons: ^0.14.4
-  font_awesome_flutter: ^10.7.0
-  flutter_bloc: ^9.1.1
+  # Firebase
   firebase_core: ^4.4.0
   firebase_auth: ^6.2.0
   cloud_firestore: ^6.1.3
   google_sign_in: ^6.2.1
+
+  # State management
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.5
+
+  # DI
+  get_it: ^8.0.3
+
+  # Code generation
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # Map & Location
+  flutter_map: ^8.2.2
   latlong2: ^0.9.1
   geolocator: ^10.1.0
-  flutter_map: ^8.2.2
+
+  # Network
   http: ^1.2.0
+
+  # UI
+  cupertino_icons: ^1.0.8
+  font_awesome_flutter: ^10.7.0
   google_nav_bar: ^5.0.7
-  image_picker: ^1.0.7
-  file_picker: 8.3.7
-  path_provider: ^2.1.5
-  shared_preferences: ^2.2.0
   animations: ^2.0.0
+  flutter_native_splash: ^2.4.3
+  flutter_launcher_icons: ^0.14.4
+
+  # Storage
+  shared_preferences: ^2.2.0
+  image_picker: ^1.0.7
+  path_provider: ^2.1.5
+
+  # Utils
+  logger: ^2.4.0
+  dartz: ^0.10.1
+  firebase_crashlytics: ^5.2.4
+  firebase_messaging: ^16.4.1
+  flutter_local_notifications: ^22.0.1
+  cloud_functions: ^6.3.3
+  firebase_remote_config: ^6.5.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
   flutter_lints: ^3.0.0
+  build_runner: ^2.4.13
+  freezed: ^2.5.7
+  json_serializable: ^6.8.0
 
 flutter:
   uses-material-design: true
-
   assets:
     - assets/images/
-
   fonts:
     - family: SpaceGrotesk
       fonts:
         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Light.ttf  
+        - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Light.ttf
           weight: 500
         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-SemiBold.ttf
           weight: 700
-          style: italic
         - asset: assets/fonts/Space_Grotesk/static/SpaceGrotesk-Bold.ttf
           weight: 900
 
 flutter_native_splash:
   color: "#04091C"
-  image: assets/images/logo03.png 
+  image: assets/images/logo03.png
   fullscreen: true
   android: true
   ios: true
