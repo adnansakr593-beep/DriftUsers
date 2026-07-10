@@ -20,77 +20,80 @@ void showSavedLocationOptionsDialog(
   final colors = Theme.of(context).colorScheme;
   showDialog(
     context: context,
-    builder: (dialogContext) => GlassContainer(
-      border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
-      padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 250),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 55.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    builder: (dialogContext) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 280, horizontal: 25),
+      child: GlassContainer(
+        border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 55.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(MiniCard.iconForLabel(loc.name),
+                      color: colors.onSurface, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      loc.name,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              loc.address.isNotEmpty ? loc.address : 'No address info',
+              style: TextStyle(
+                  fontFamily: AppConfig.fontFamily, color: colors.onSurface),
+            ),
+            Row(
               children: [
-                Icon(MiniCard.iconForLabel(loc.name),
-                    color: colors.onSurface, size: 20),
+                Expanded(
+                  child: AppButton(
+                    text: 'Edit',
+                    onTap: () {
+                      Navigator.pop(context);
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (_) => BlocProvider.value(
+                          value: cubit,
+                          child: AddLocationPage(
+                            userId: _currentUserId,
+                            editLocation: loc,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    loc.name,
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+                  child: AppButton(
+                    text: 'Delete',
+                    icon: const Icon(Icons.delete_rounded,
+                        color: Colors.redAccent),
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await _confirmDelete(context, loc, cubit, colors);
+                    },
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 25),
-          Text(
-            loc.address.isNotEmpty ? loc.address : 'No address info',
-            style: TextStyle(
-                fontFamily: AppConfig.fontFamily, color: colors.onSurface),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  text: 'Edit',
-                  onTap: () {
-                    Navigator.pop(context);
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (_) => BlocProvider.value(
-                        value: cubit,
-                        child: AddLocationPage(
-                          userId: _currentUserId,
-                          editLocation: loc,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: AppButton(
-                  text: 'Delete',
-                  icon: const Icon(Icons.delete_rounded, color: Colors.redAccent),
-                  onTap: () async {
-                    Navigator.pop(context);
-                    await _confirmDelete(context, loc, cubit, colors);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -104,48 +107,52 @@ Future<void> _confirmDelete(
 ) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (ctx) => GlassContainer(
-      border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
-      padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 280),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 35),
-            child: Text(
-              'Delete "${loc.name}"?',
-              style: TextStyle(
-                color: colors.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
+    builder: (ctx) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 250, horizontal: 25),
+      child: GlassContainer(
+        border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 50),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 35),
+              child: Text(
+                'Delete "${loc.name}"?',
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
               ),
             ),
-          ),
-          Text(
-            'This saved place will be permanently removed.',
-            style: TextStyle(
-                fontFamily: AppConfig.fontFamily, color: colors.onSurface),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  text: 'Cancel',
-                  onTap: () => Navigator.pop(ctx, false),
+            Text(
+              'This saved place will be permanently removed.',
+              style: TextStyle(
+                  fontFamily: AppConfig.fontFamily, color: colors.onSurface),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    text: 'Cancel',
+                    onTap: () => Navigator.pop(ctx, false),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: AppButton(
-                  text: 'Delete',
-                  icon: const Icon(Icons.delete_rounded, color: Colors.redAccent),
-                  onTap: () => Navigator.pop(ctx, true),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: AppButton(
+                    text: 'Delete',
+                    icon: const Icon(Icons.delete_rounded,
+                        color: Colors.redAccent),
+                    onTap: () => Navigator.pop(ctx, true),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -158,7 +165,8 @@ Future<void> _confirmDelete(
           content: const Text('Place deleted'),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:drift_app/features/map/presentation/widgets/name_saved_location.dart';
 import 'package:drift_app/features/map/presentation/widgets/search_bar.dart';
 import 'package:drift_app/features/saved_location/domain/entities/saved_location.dart';
 import 'package:drift_app/features/saved_location/presentation/cubits/saved_locations_cubit.dart';
@@ -15,7 +16,6 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../features/map/domain/entities/place_suggestion.dart';
 import '../../../../features/map/presentation/widgets/suggestions_list.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_text_form_field.dart';
 
 class AddLocationPage extends StatefulWidget {
   const AddLocationPage({
@@ -93,8 +93,8 @@ class _AddLocationPageState extends State<AddLocationPage> {
         '${AppConfig.nominatimBaseUrl}/search'
         '?q=${Uri.encodeComponent(query)}&format=json&limit=5&addressdetails=1',
       );
-      final res = await http.get(url,
-          headers: {'User-Agent': AppConfig.nominatimUserAgent});
+      final res = await http
+          .get(url, headers: {'User-Agent': AppConfig.nominatimUserAgent});
       final data = jsonDecode(res.body) as List;
       if (!mounted) return;
       setState(() {
@@ -138,8 +138,8 @@ class _AddLocationPageState extends State<AddLocationPage> {
         '${AppConfig.nominatimBaseUrl}/reverse'
         '?lat=${point.latitude}&lon=${point.longitude}&format=json',
       );
-      final res = await http.get(url,
-          headers: {'User-Agent': AppConfig.nominatimUserAgent});
+      final res = await http
+          .get(url, headers: {'User-Agent': AppConfig.nominatimUserAgent});
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       return data['display_name'] as String? ?? '';
     } catch (_) {
@@ -258,9 +258,10 @@ class _AddLocationPageState extends State<AddLocationPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              AppTextFormField(
-                controller: _nameCtrl,
+              NameSavedLocation(
                 hintText: 'Name of place',
+                controller: _nameCtrl,
+                isPassword: false,
                 prefixIcon: const Icon(Icons.label, size: 20),
                 width: double.infinity,
               ),
@@ -314,7 +315,10 @@ class _AddLocationPageState extends State<AddLocationPage> {
                         ? 'Update place'
                         : 'Save place',
                 isLoading: _saving,
-                icon: const Icon(Icons.save),
+                icon: Icon(
+                  Icons.save,
+                  color: colors.onSurface,
+                ),
                 onTap: _saving ? null : _save,
               ),
               SizedBox(height: mq.padding.bottom + 12),
@@ -423,12 +427,10 @@ class _TabBtn extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected
-              ? colors.onSurface
-              : colors.background.withOpacity(0.8),
+          color:
+              selected ? colors.onSurface : colors.background.withOpacity(0.8),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: selected ? colors.primary : colors.outline),
+          border: Border.all(color: selected ? colors.primary : colors.outline),
         ),
         child: Center(
           child: Text(

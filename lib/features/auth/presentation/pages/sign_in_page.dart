@@ -93,8 +93,7 @@ class _SignInPageState extends State<SignInPage> {
                       BlocListener<AuthCubit, AuthState>(
                         listener: (context, state) {
                           if (state is AuthSuccess) {
-                            Navigator.pushReplacementNamed(
-                                context, MapPage.id);
+                            Navigator.pushReplacementNamed(context, MapPage.id);
                           } else if (state is AuthError) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -109,8 +108,7 @@ class _SignInPageState extends State<SignInPage> {
                       BlocListener<GoogleAuthCubit, GoogleAuthState>(
                         listener: (context, state) {
                           if (state is GoogleAuthSuccess) {
-                            Navigator.pushReplacementNamed(
-                                context, MapPage.id);
+                            Navigator.pushReplacementNamed(context, MapPage.id);
                           } else if (state is GoogleAuthError) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -128,113 +126,109 @@ class _SignInPageState extends State<SignInPage> {
                         final isLoading = state is AuthLoading;
                         return Form(
                           key: _formKey,
-                          child: GlassContainer(
-                            width: double.infinity,
-                            top: BorderSide(
-                                color: colors.onSurface.withOpacity(0.4),
-                                width: 1.5),
-                            bottom: BorderSide(
-                                color: colors.onSurface.withOpacity(0.4),
-                                width: 1.5),
-                            right: BorderSide(
-                                color: colors.onSurface.withOpacity(0.4),
-                                width: 1.5),
-                            left: BorderSide(
-                                color: colors.onSurface.withOpacity(0.4),
-                                width: 1.5),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _label('Email', colors),
-                                const SizedBox(height: 8),
-                                AppTextFormField(
-                                  width: double.infinity,
-                                  hintText: 'name@example.com',
-                                  prefixIcon: Icon(Icons.email_outlined,
-                                      color: colors.onSurface),
-                                  keyboardType: TextInputType.emailAddress,
-                                  onChanged: (v) => _email = v,
-                                  validator: (v) => v == null || v.isEmpty
-                                      ? 'Email is required'
-                                      : null,
-                                  fillColor: colors.surface,
-                                ),
-                                const SizedBox(height: 14),
-                                _label('Password', colors),
-                                const SizedBox(height: 8),
-                                AppTextFormField(
-                                  width: double.infinity,
-                                  hintText: 'Password',
-                                  prefixIcon: Icon(
-                                      Icons.lock_outline_rounded,
-                                      color: colors.onSurface),
-                                  isPassword: true,
-                                  onChanged: (v) => _password = v,
-                                  validator: (v) => v == null || v.isEmpty
-                                      ? 'Password is required'
-                                      : null,
-                                  fillColor: colors.surface,
-                                ),
-                                const SizedBox(height: 6),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: GestureDetector(
-                                    onTap: () => Navigator.pushNamed(
-                                        context, ForgotPasswordPage.id),
-                                    child: Text(
-                                      'Forgot Password?',
-                                      style: TextStyle(
-                                        color: colors.onSurface,
-                                        fontSize: 14,
-                                        fontFamily: AppConfig.fontFamily,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: GlassContainer(
+                              width: double.infinity,
+                              border: BoxBorder.all(
+                                  color: colors.onSurface.withOpacity(0.4),
+                                  width: 1.5),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _label('Email', colors),
+                                  const SizedBox(height: 8),
+                                  AppTextFormField(
+                                    width: double.infinity,
+                                    hintText: 'name@example.com',
+                                    prefixIcon: Icon(Icons.email_outlined,
+                                        color: colors.onSurface),
+                                    keyboardType: TextInputType.emailAddress,
+                                    onChanged: (v) => _email = v,
+                                    validator: (v) => v == null || v.isEmpty
+                                        ? 'Email is required'
+                                        : null,
+                                    fillColor: colors.surface,
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _label('Password', colors),
+                                  const SizedBox(height: 8),
+                                  AppTextFormField(
+                                    width: double.infinity,
+                                    hintText: 'Password',
+                                    prefixIcon: Icon(Icons.lock_outline_rounded,
+                                        color: colors.onSurface),
+                                    isPassword: true,
+                                    onChanged: (v) => _password = v,
+                                    validator: (v) => v == null || v.isEmpty
+                                        ? 'Password is required'
+                                        : null,
+                                    fillColor: colors.surface,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: GestureDetector(
+                                      onTap: () => Navigator.pushNamed(
+                                          context, ForgotPasswordPage.id),
+                                      child: Text(
+                                        'Forgot Password?',
+                                        style: TextStyle(
+                                          color: colors.onSurface,
+                                          fontSize: 14,
+                                          fontFamily: AppConfig.fontFamily,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 20),
-                                AppButton(
-                                  text: isLoading ? 'Signing in...' : 'Sign In',
-                                  isLoading: isLoading,
-                                  onTap: isLoading
-                                      ? null
-                                      : () {
-                                          if (_formKey.currentState!
-                                              .validate()) {
-                                            context.read<AuthCubit>().signIn(
-                                                  email: _email!,
-                                                  password: _password!,
-                                                );
-                                          }
-                                        },
-                                ),
-                                const SizedBox(height: 12),
-                                BlocBuilder<GoogleAuthCubit, GoogleAuthState>(
-                                  builder: (context, googleState) {
-                                    final isGoogleLoading =
-                                        googleState is GoogleAuthLoading;
-                                    return AppButton(
-                                      text: isGoogleLoading
-                                          ? 'Signing in...'
-                                          : 'Sign In with Google',
-                                      isLoading: isGoogleLoading,
-                                      icon: isGoogleLoading
-                                          ? null
-                                          : Image.asset(
-                                              'assets/images/google_logo.png',
-                                              height: 22,
-                                              errorBuilder: (_, __, ___) =>
-                                                  const Icon(Icons.g_mobiledata,
-                                                      size: 22),
-                                            ),
-                                      onTap: isGoogleLoading
-                                          ? null
-                                          : () => context
-                                              .read<GoogleAuthCubit>()
-                                              .signInWithGoogle(),
-                                    );
-                                  },
-                                ),
-                              ],
+                                  const SizedBox(height: 20),
+                                  AppButton(
+                                    text:
+                                        isLoading ? 'Signing in...' : 'Sign In',
+                                    isLoading: isLoading,
+                                    onTap: isLoading
+                                        ? null
+                                        : () {
+                                            if (_formKey.currentState!
+                                                .validate()) {
+                                              context.read<AuthCubit>().signIn(
+                                                    email: _email!,
+                                                    password: _password!,
+                                                  );
+                                            }
+                                          },
+                                  ),
+                                  const SizedBox(height: 12),
+                                  BlocBuilder<GoogleAuthCubit, GoogleAuthState>(
+                                    builder: (context, googleState) {
+                                      final isGoogleLoading =
+                                          googleState is GoogleAuthLoading;
+                                      return AppButton(
+                                        text: isGoogleLoading
+                                            ? 'Signing in...'
+                                            : 'Sign In with Google',
+                                        isLoading: isGoogleLoading,
+                                        icon: isGoogleLoading
+                                            ? null
+                                            : Image.asset(
+                                                'assets/images/google.png',
+                                                height: 18,
+                                                color: colors.onSurface,
+                                                errorBuilder: (_, __, ___) =>
+                                                    const Icon(
+                                                        Icons.g_mobiledata,
+                                                        size: 22),
+                                              ),
+                                        onTap: isGoogleLoading
+                                            ? null
+                                            : () => context
+                                                .read<GoogleAuthCubit>()
+                                                .signInWithGoogle(),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );

@@ -2,7 +2,6 @@ import 'package:drift_app/features/trips/data/models/ride_active_trip_model.dart
 import 'package:drift_app/features/trips/domain/usecases/cancle_ride_request_usecase.dart';
 import 'package:drift_app/features/trips/domain/usecases/tart_trip_search_usecase.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/utils/safe_cubit.dart';
 import '../../domain/usecases/watch_active_trip_usecase.dart';
@@ -45,6 +44,7 @@ class TripCubit extends SafeCubit<TripState> {
     required double offeredPrice,
     required String tripMode,
   }) async {
+    print("TripCubit createRideRequest");
     emit(const TripLoading());
 
     final result = await _startTripSearchUseCase(
@@ -88,9 +88,10 @@ class TripCubit extends SafeCubit<TripState> {
                 break;
               case 'accepted':
               case 'driverEnRoute':
-                // Switch to trip stream for driver location updates
-                cancelSubscription('active_trip');
-                _listenToTripStream(model.id, requestId);
+                if (model.hasDriver) {
+                  cancelSubscription('active_trip');
+                  _listenToTripStream(model.id, requestId);
+                }
                 emit(TripDriverAccepted(trip: model));
                 break;
               case 'cancelled':

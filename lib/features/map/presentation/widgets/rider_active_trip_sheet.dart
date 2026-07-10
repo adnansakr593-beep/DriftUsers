@@ -41,6 +41,12 @@ class RiderActiveTripSheet extends StatelessWidget {
             ),
           ),
           _StatusBanner(status: trip.status),
+          if (trip.status == 'driverEnRoute' ||
+              trip.status == 'accepted' ||
+              trip.status == 'inProgress') ...[
+            const SizedBox(height: 10),
+            _EtaRow(trip: trip),
+          ],
           const SizedBox(height: 16),
           if (trip.hasDriver) _DriverCard(trip: trip, colors: colors),
           const SizedBox(height: 14),
@@ -56,12 +62,51 @@ class RiderActiveTripSheet extends StatelessWidget {
   }
 }
 
+class _EtaRow extends StatelessWidget {
+  final RiderActiveTripModel trip;
+  const _EtaRow({required this.trip});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final eta = trip.etaMinutes;
+    final dist = trip.remainingDistanceKm;
+    if (eta == null || dist == null) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.primary.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.timer_outlined, size: 14, color: colors.primary),
+          const SizedBox(width: 6),
+          Text(
+            'ETA $eta min • ${dist.toStringAsFixed(1)} km away',
+            style: TextStyle(
+              color: colors.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+              fontFamily: AppConfig.fontFamily,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _StatusBanner extends StatelessWidget {
   final String status;
   const _StatusBanner({required this.status});
 
   @override
   Widget build(BuildContext context) {
+    // ignore: unused_local_variable
     final colors = Theme.of(context).colorScheme;
     final info = _statusInfo(status);
 

@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../features/auth/presentation/pages/sign_in_page.dart';
+import '../../../../shared/services/fcm_service.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/glass_container.dart';
 
@@ -11,48 +11,51 @@ void confirmMapDrawerLogOut(BuildContext context, ColorScheme colors) {
   showDialog(
     context: context,
     barrierDismissible: false,
-    builder: (_) => GlassContainer(
-      border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
-      padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 250),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25.0),
-            child: Text(
-              'Do you sure you want to logout?',
-              style: TextStyle(
-                color: colors.onSurface,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-                fontFamily: AppConfig.fontFamily,
+    builder: (_) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 260, horizontal: 25),
+      child: GlassContainer(
+        border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25.0),
+              child: Text(
+                'Do you sure you want to logout?',
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  fontFamily: AppConfig.fontFamily,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 5),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  text: 'Cancel',
-                  onTap: () => Navigator.pop(context),
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    text: 'Cancel',
+                    onTap: () => Navigator.pop(context),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: AppButton(
-                  text: 'Logout',
-                  icon: const Icon(Icons.logout_rounded,
-                      color: Colors.redAccent),
-                  onTap: () async {
-                    await _handleLogout(context, colors);
-                  },
+                const SizedBox(width: 5),
+                Expanded(
+                  child: AppButton(
+                    text: 'Logout',
+                    icon: const Icon(Icons.logout_rounded,
+                        color: Colors.redAccent),
+                    onTap: () async {
+                      await _handleLogout(context, colors);
+                    },
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -77,6 +80,10 @@ Future<void> _handleLogout(BuildContext context, ColorScheme colors) async {
     } catch (_) {}
   }
 
+  try {
+    await FcmService.instance.deleteToken();
+  } catch (_) {}
+
   if (!context.mounted) {
     _isLoggingOut = false;
     return;
@@ -86,8 +93,7 @@ Future<void> _handleLogout(BuildContext context, ColorScheme colors) async {
     context: context,
     barrierDismissible: false,
     builder: (_) => GlassContainer(
-      border:
-          Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
+      border: Border.all(color: colors.onSurface.withOpacity(0.3), width: 1),
       padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 280),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,8 +134,7 @@ Future<void> _handleLogout(BuildContext context, ColorScheme colors) async {
         content: Text(
           'Logged out successfully',
           style: TextStyle(
-              color: colors.onSurface,
-              fontFamily: AppConfig.fontFamily),
+              color: colors.onSurface, fontFamily: AppConfig.fontFamily),
         ),
         backgroundColor: colors.background,
         behavior: SnackBarBehavior.floating,
