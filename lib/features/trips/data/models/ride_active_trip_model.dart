@@ -56,6 +56,30 @@
 //         _ => status,
 //       };
 
+//   /// Live ETA in whole minutes from the driver's current position to
+//   /// whichever point matters for the current phase: the rider's pickup
+//   /// point while en route/arrived, or the destination once in progress.
+//   /// Recomputed on every location update pushed through the trip stream.
+//   static const double _assumedAvgSpeedKmh = 30.0;
+
+//   int? get etaMinutes {
+//     if (driverLocation == null) return null;
+//     final target = status == 'inProgress' ? destination : userLocation;
+//     if (target == null) return null;
+//     const calc = Distance();
+//     final km = calc.as(LengthUnit.Kilometer, driverLocation!, target);
+//     final minutes = (km / _assumedAvgSpeedKmh) * 60;
+//     return minutes.ceil().clamp(0, 999);
+//   }
+
+//   double? get remainingDistanceKm {
+//     if (driverLocation == null) return null;
+//     final target = status == 'inProgress' ? destination : userLocation;
+//     if (target == null) return null;
+//     const calc = Distance();
+//     return calc.as(LengthUnit.Kilometer, driverLocation!, target);
+//   }
+
 //   /// Built from a ride_requests document (before acceptance)
 //   factory RiderActiveTripModel.fromRequest(
 //       String id, Map<String, dynamic> data) {
@@ -143,7 +167,10 @@ class RiderActiveTripModel {
   final double driverRating;
   final double durationMin;
   final double distanceKm;
+  final double? driverRatingByRider;
+  final bool driverRatingSubmitted;
   final DateTime? createdAt;
+  final DateTime? completedAt;
 
   const RiderActiveTripModel({
     required this.id,
@@ -163,7 +190,10 @@ class RiderActiveTripModel {
     this.driverRating = 5.0,
     this.durationMin = 0,
     this.distanceKm = 0,
+    this.driverRatingByRider,
+    this.driverRatingSubmitted = false,
     this.createdAt,
+    this.completedAt,
   });
 
   bool get hasDriver => driverId != null && driverId!.isNotEmpty;
@@ -228,13 +258,14 @@ class RiderActiveTripModel {
     );
   }
 
-  /// Built from a trips document (after acceptance)
+  /// Built from a trips document (after acceptance, and for trip history)
   factory RiderActiveTripModel.fromTrip(
       String tripId, Map<String, dynamic> data) {
     final originGeo = data['originLocation'] as GeoPoint?;
     final destGeo = data['destination'] as GeoPoint?;
     final driverGeo = data['driverLocation'] as GeoPoint?;
     final ts = data['createdAt'] as Timestamp?;
+    final completedTs = data['completedAt'] as Timestamp?;
 
     return RiderActiveTripModel(
       id: tripId,
@@ -243,8 +274,8 @@ class RiderActiveTripModel {
       tripMode: data['tripMode'] as String? ?? 'ride',
       offeredPrice: (data['offeredPrice'] as num?)?.toDouble() ?? 0,
       destinationName: data['destinationName'] as String? ?? '',
-      distanceKm: 0,
-      durationMin: 0,
+      distanceKm: (data['distanceKm'] as num?)?.toDouble() ?? 0,
+      durationMin: (data['durationMin'] as num?)?.toDouble() ?? 0,
       userLocation: originGeo != null
           ? LatLng(originGeo.latitude, originGeo.longitude)
           : null,
@@ -261,7 +292,12 @@ class RiderActiveTripModel {
       vehiclePlate: data['vehiclePlate'] as String?,
       driverRating:
           (data['driverRating'] as num?)?.toDouble() ?? 5.0,
+      driverRatingByRider:
+          (data['driverRatingByRider'] as num?)?.toDouble(),
+      driverRatingSubmitted:
+          data['driverRatingSubmitted'] as bool? ?? false,
       createdAt: ts?.toDate(),
+      completedAt: completedTs?.toDate(),
     );
   }
 }

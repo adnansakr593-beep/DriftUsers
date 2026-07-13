@@ -26,12 +26,14 @@
 
 //   @override
 //   Future<String> createRideRequest(RideRequestModel request) async {
+//     print("createRideRequest called");
 //     final user = _auth.currentUser;
 //     if (user == null) {
 //       throw const AuthException(
 //           code: 'unauthenticated', message: 'Not signed in');
 //     }
 //     try {
+//       print("before firestore");
 //       final docRef =
 //           await _firestore.collection(AppConfig.rideRequestsCollection).add({
 //         'userId': user.uid,
@@ -56,11 +58,13 @@
 //         'createdAt': FieldValue.serverTimestamp(),
 //       });
 //       AppLogger.i('Ride request created', docRef.id);
+//       print("after firestore");
 //       return docRef.id;
 //     } catch (e) {
 //       AppLogger.e('createRideRequest error', e);
 //       throw ServerException(e.toString());
 //     }
+    
 //   }
 
 //   @override
@@ -77,30 +81,55 @@
 
 //   @override
 //   Stream<RiderActiveTripModel?> watchRideRequest(String requestId) {
+//     // IMPORTANT: this stream stays subscribed to the ride_requests/{id}
+//     // document for the entire lifetime of the "accepted" state. It only
+//     // ever hands the caller a model whose `id` points at a real trip
+//     // document once that trip document has actually been observed —
+//     // never a one-shot query result that might race the Firestore
+//     // transaction which creates the trip. This prevents the rider from
+//     // getting permanently stuck if the trip document has not yet
+//     // propagated at the exact moment the ride_request status flips to
+//     // 'accepted'.
 //     return _firestore
 //         .collection(AppConfig.rideRequestsCollection)
 //         .doc(requestId)
 //         .snapshots()
-//         .asyncMap((snap) async {
-//       if (!snap.exists || snap.data() == null) return null;
+//         .asyncExpand<RiderActiveTripModel?>((snap) {
+//       if (!snap.exists || snap.data() == null) {
+//         return Stream<RiderActiveTripModel?>.value(null);
+//       }
+
 //       final data = snap.data()!;
 //       final status = data['status'] as String? ?? '';
 
 //       if (status == 'accepted' || status == 'driverEnRoute') {
-//         // Find the linked trip document
-//         final tripsSnap = await _firestore
+//         // Live-listen (not a one-shot get) on the linked trip document so
+//         // that as soon as the trip write from the acceptance transaction
+//         // becomes visible, this stream automatically re-emits with the
+//         // correct trip id and full driver info — no matter how the two
+//         // writes propagate relative to each other.
+//         return _firestore
 //             .collection(AppConfig.tripsCollection)
 //             .where('requestId', isEqualTo: requestId)
 //             .limit(1)
-//             .get();
-//         if (tripsSnap.docs.isNotEmpty) {
+//             .snapshots()
+//             .map<RiderActiveTripModel?>((tripsSnap) {
+//           if (tripsSnap.docs.isEmpty) {
+//             // Trip document hasn't propagated yet — keep the rider in an
+//             // "accepted, waiting for trip details" holding state without
+//             // losing the ride_request id.
+//             return RiderActiveTripModel.fromRequest(snap.id, data);
+//           }
 //           return RiderActiveTripModel.fromTrip(
 //             tripsSnap.docs.first.id,
 //             tripsSnap.docs.first.data(),
 //           );
-//         }
+//         });
 //       }
-//       return RiderActiveTripModel.fromRequest(snap.id, data);
+
+//       return Stream<RiderActiveTripModel?>.value(
+//         RiderActiveTripModel.fromRequest(snap.id, data),
+//       );
 //     });
 //   }
 
@@ -127,10 +156,10 @@
 //         .limit(1)
 //         .snapshots()
 //         .map((snap) {
-//           if (snap.docs.isEmpty) return null;
-//           return RiderActiveTripModel.fromTrip(
-//               snap.docs.first.id, snap.docs.first.data());
-//         });
+//       if (snap.docs.isEmpty) return null;
+//       return RiderActiveTripModel.fromTrip(
+//           snap.docs.first.id, snap.docs.first.data());
+//     });
 //   }
 // }
 
@@ -148,6 +177,7 @@ abstract class TripsDataSource {
   Stream<RiderActiveTripModel?> watchRideRequest(String requestId);
   Stream<RiderActiveTripModel?> watchTripDoc(String tripId);
   Stream<RiderActiveTripModel?> watchActiveTrip(String userId);
+  Stream<List<RiderActiveTripModel>> watchTripHistory(String userId);
 }
 
 class TripsDataSourceImpl implements TripsDataSource {
@@ -162,14 +192,12 @@ class TripsDataSourceImpl implements TripsDataSource {
 
   @override
   Future<String> createRideRequest(RideRequestModel request) async {
-    print("createRideRequest called");
     final user = _auth.currentUser;
     if (user == null) {
       throw const AuthException(
           code: 'unauthenticated', message: 'Not signed in');
     }
     try {
-      print("before firestore");
       final docRef =
           await _firestore.collection(AppConfig.rideRequestsCollection).add({
         'userId': user.uid,
@@ -194,13 +222,11 @@ class TripsDataSourceImpl implements TripsDataSource {
         'createdAt': FieldValue.serverTimestamp(),
       });
       AppLogger.i('Ride request created', docRef.id);
-      print("after firestore");
       return docRef.id;
     } catch (e) {
       AppLogger.e('createRideRequest error', e);
       throw ServerException(e.toString());
     }
-    
   }
 
   @override
@@ -295,6 +321,21 @@ class TripsDataSourceImpl implements TripsDataSource {
       if (snap.docs.isEmpty) return null;
       return RiderActiveTripModel.fromTrip(
           snap.docs.first.id, snap.docs.first.data());
+    });
+  }
+
+  @override
+  Stream<List<RiderActiveTripModel>> watchTripHistory(String userId) {
+    return _firestore
+        .collection(AppConfig.tripsCollection)
+        .where('userId', isEqualTo: userId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) {
+      return snap.docs
+          .map((d) => RiderActiveTripModel.fromTrip(d.id, d.data()))
+          .where((t) => t.status == 'completed' || t.status == 'cancelled')
+          .toList();
     });
   }
 }

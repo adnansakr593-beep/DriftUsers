@@ -13,11 +13,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../shared/widgets/rating_dialog.dart';
 import '../../domain/entities/route_result.dart';
 import '../../domain/usecases/get_route_usecase.dart';
 import '../cubit/map_cubit.dart';
@@ -56,6 +56,10 @@ class _MapPageState extends State<MapPage> {
   RouteResult? _driverRoute;
   LatLng? _driverRouteLastFetchedFrom;
   bool _fetchingDriverRoute = false;
+
+  // Tracks which completed trip ids already triggered the rating dialog
+  // in this session, so the dialog is never shown twice for the same trip.
+  final Set<String> _ratingDialogShownFor = {};
 
   @override
   void initState() {
@@ -102,7 +106,6 @@ class _MapPageState extends State<MapPage> {
     setState(() => _tileUrl = url);
     _mapCubit.setTileUrl(url);
   }
-
   Future<void> _refreshDriverRoute({
     required LatLng driverLocation,
     required LatLng target,
@@ -145,6 +148,25 @@ class _MapPageState extends State<MapPage> {
     setState(() {
       _driverRoute = null;
       _driverRouteLastFetchedFrom = null;
+    });
+  }
+
+  void _maybeShowRatingDialog(TripState tripState) {
+    if (tripState is! TripCompleted) return;
+    final trip = tripState.trip;
+    if (!trip.hasDriver) return;
+    if (trip.driverRatingSubmitted) return;
+    if (_ratingDialogShownFor.contains(trip.id)) return;
+
+    _ratingDialogShownFor.add(trip.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showDriverRatingDialog(
+        context,
+        tripId: trip.id,
+        driverId: trip.driverId!,
+        driverName: trip.driverName ?? 'your driver',
+      );
     });
   }
 
@@ -203,13 +225,14 @@ class _MapPageState extends State<MapPage> {
                   target = tripState.trip.destination;
                 } else {
                   _clearDriverRoute();
-                  return;
                 }
 
                 if (driverLoc != null && target != null) {
                   _refreshDriverRoute(
                       driverLocation: driverLoc, target: target);
                 }
+
+                _maybeShowRatingDialog(tripState);
               },
             ),
           ],
