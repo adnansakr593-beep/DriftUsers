@@ -35,8 +35,8 @@ class AppButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(26),
           color: Colors.white.withOpacity(0.05),
           border: Border.all(
-            color: colors.onSurface.withOpacity(0.4),
-            width: 1,
+            color: colors.onSurface.withOpacity(0.6),
+            width: 2,
           ),
           boxShadow: [
             BoxShadow(

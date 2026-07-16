@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../shared/widgets/app_button.dart';

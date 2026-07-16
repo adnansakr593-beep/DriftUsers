@@ -93,6 +93,41 @@ Future<void> showDriverRatingDialog(
                       const SizedBox(
                         width: 18,
                       ),
+                      // Expanded(
+                      //   child: AppButton(
+                      //     text: 'Submit',
+                      //     onTap: submitting
+                      //         ? null
+                      //         : () async {
+                      //             setState(() => submitting = true);
+                      //             try {
+                      //               await RatingService.instance
+                      //                   .submitDriverRating(
+                      //                 tripId: tripId,
+                      //                 driverId: driverId,
+                      //                 rating: selected,
+                      //               );
+                      //             } catch (e) {
+                      //               debugPrint(e.toString());
+
+                      //               if (dialogContext.mounted) {
+                      //                 ScaffoldMessenger.of(dialogContext)
+                      //                     .showSnackBar(
+                      //                   const SnackBar(
+                      //                     content:
+                      //                         Text('Failed to submit rating'),
+                      //                   ),
+                      //                 );
+                      //               }
+                      //             } finally {
+                      //               if (dialogContext.mounted) {
+                      //                 Navigator.pop(dialogContext);
+                      //               }
+                      //             }
+                      //           },
+                      //   ),
+                      // ),
+
                       Expanded(
                         child: AppButton(
                           text: 'Submit',
@@ -107,21 +142,23 @@ Future<void> showDriverRatingDialog(
                                       driverId: driverId,
                                       rating: selected,
                                     );
-                                  } catch (e) {
-                                    debugPrint(e.toString());
-
                                     if (dialogContext.mounted) {
+                                      Navigator.pop(dialogContext);
+                                    }
+                                  } catch (e) {
+                                    debugPrint(
+                                        'Driver rating submit failed: $e');
+                                    if (dialogContext.mounted) {
+                                      setState(() => submitting = false);
                                       ScaffoldMessenger.of(dialogContext)
                                           .showSnackBar(
                                         const SnackBar(
-                                          content:
-                                              Text('Failed to submit rating'),
+                                          content: Text(
+                                            'Failed to submit rating. Please try again.',
+                                          ),
+                                          backgroundColor: Colors.red,
                                         ),
                                       );
-                                    }
-                                  } finally {
-                                    if (dialogContext.mounted) {
-                                      Navigator.pop(dialogContext);
                                     }
                                   }
                                 },

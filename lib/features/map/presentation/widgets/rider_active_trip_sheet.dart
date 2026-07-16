@@ -200,21 +200,35 @@ class _DriverCard extends StatelessWidget {
           CircleAvatar(
             radius: 26,
             backgroundColor: colors.surface,
-            backgroundImage: trip.driverPhoto != null
-                ? NetworkImage(trip.driverPhoto!)
-                : null,
-            child: trip.driverPhoto == null
-                ? Icon(Icons.person_rounded,
-                    color: colors.onSurface, size: 26)
+            backgroundImage:
+                trip.driverPhoto != null && trip.driverPhoto!.isNotEmpty
+                    ? NetworkImage(trip.driverPhoto!)
+                    : null,
+            child: trip.driverPhoto == null || trip.driverPhoto!.isEmpty
+                ? Icon(
+                    Icons.person_rounded,
+                    color: colors.onSurface,
+                    size: 26,
+                  )
                 : null,
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   trip.driverName ?? 'Driver',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    fontFamily: AppConfig.fontFamily,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  trip.driverPhone ?? 'cant found his number',
                   style: TextStyle(
                     color: colors.onSurface,
                     fontWeight: FontWeight.w700,

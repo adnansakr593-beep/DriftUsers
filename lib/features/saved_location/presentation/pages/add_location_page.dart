@@ -1,16 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
-
-import 'package:drift_app/features/map/presentation/widgets/name_saved_location.dart';
 import 'package:drift_app/features/map/presentation/widgets/search_bar.dart';
 import 'package:drift_app/features/saved_location/domain/entities/saved_location.dart';
 import 'package:drift_app/features/saved_location/presentation/cubits/saved_locations_cubit.dart';
+import 'package:drift_app/shared/widgets/app_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../features/map/domain/entities/place_suggestion.dart';
@@ -258,7 +256,7 @@ class _AddLocationPageState extends State<AddLocationPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              NameSavedLocation(
+              AppTextFormField(
                 hintText: 'Name of place',
                 controller: _nameCtrl,
                 isPassword: false,

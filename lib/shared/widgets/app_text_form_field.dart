@@ -41,9 +41,17 @@ class _AppTextFormFieldState extends State<AppTextFormField> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: 56,
-      width: widget.width ?? 290,
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        color: Colors.white.withOpacity(0.05),
+        boxShadow: [
+          BoxShadow(
+            color: colors.background.withOpacity(0.5),
+            blurStyle: BlurStyle.inner,
+          ),
+        ],
+      ),
       child: TextFormField(
         controller: widget.controller,
         validator: widget.validator,
@@ -53,8 +61,6 @@ class _AppTextFormFieldState extends State<AppTextFormField> {
         obscureText: _obscureText,
         cursorColor: colors.onSurface,
         decoration: InputDecoration(
-          filled: true,
-          fillColor: widget.fillColor,
           hintText: widget.hintText,
           hintStyle: TextStyle(
             color: colors.onSurface,
@@ -69,18 +75,22 @@ class _AppTextFormFieldState extends State<AppTextFormField> {
                     _obscureText ? Icons.visibility_off : Icons.visibility,
                     color: colors.onSurface,
                   ),
-                  onPressed: () =>
-                      setState(() => _obscureText = !_obscureText),
+                  onPressed: () => setState(() => _obscureText = !_obscureText),
                 )
               : null,
           enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-                color: colors.onSurface.withOpacity(0.7), width: 2),
             borderRadius: BorderRadius.circular(28),
+            borderSide: BorderSide(
+              color: colors.onSurface.withOpacity(0.6),
+              width: 2,
+            ),
           ),
           focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: colors.primary, width: 2),
             borderRadius: BorderRadius.circular(28),
+            borderSide: BorderSide(
+              color: colors.onSurface,
+              width: 2,
+            ),
           ),
           errorBorder: OutlineInputBorder(
             borderSide: const BorderSide(color: Colors.red, width: 2),

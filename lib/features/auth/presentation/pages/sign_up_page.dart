@@ -1,10 +1,10 @@
 // ignore_for_file: deprecated_member_use
+import 'package:drift_app/shared/widgets/app_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_text_form_field.dart';
 import '../../../../shared/widgets/glass_container.dart';
 import '../cubit/auth_cubit.dart';
 import 'sign_in_page.dart';
@@ -124,7 +124,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                     }
                                     return null;
                                   },
-                                  fillColor: colors.surface,
                                 ),
                                 const SizedBox(height: 12),
                                 _label('Email', colors),
@@ -162,7 +161,7 @@ class _SignUpPageState extends State<SignUpPage> {
                                 ),
                                 const SizedBox(height: 12),
                                 _label('Confirm Password', colors),
-                                AppTextFormField(
+                               AppTextFormField(
                                   width: double.infinity,
                                   hintText: 'Repeat password',
                                   prefixIcon: Icon(Icons.lock_outline,

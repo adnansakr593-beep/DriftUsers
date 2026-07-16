@@ -148,7 +148,6 @@ class _SignInPageState extends State<SignInPage> {
                                     validator: (v) => v == null || v.isEmpty
                                         ? 'Email is required'
                                         : null,
-                                    fillColor: colors.surface,
                                   ),
                                   const SizedBox(height: 14),
                                   _label('Password', colors),
@@ -163,7 +162,6 @@ class _SignInPageState extends State<SignInPage> {
                                     validator: (v) => v == null || v.isEmpty
                                         ? 'Password is required'
                                         : null,
-                                    fillColor: colors.surface,
                                   ),
                                   const SizedBox(height: 6),
                                   Align(

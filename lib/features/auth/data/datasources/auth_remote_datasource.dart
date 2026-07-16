@@ -17,6 +17,7 @@ abstract class AuthRemoteDataSource {
   Future<UserModel> signInWithGoogle();
   Future<void> signOut();
   Future<void> sendPasswordResetEmail(String email);
+  Future<void> emailLinkAuth();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -122,6 +123,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(code: e.code, message: _authErrorMessage(e.code));
+    }
+  }
+
+  @override
+  Future<void> emailLinkAuth() async {
+    try {
+      _auth.currentUser?.sendEmailVerification();
+      print('Successfully signed in with email link!');
     } on FirebaseAuthException catch (e) {
       throw AuthException(code: e.code, message: _authErrorMessage(e.code));
     }
