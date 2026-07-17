@@ -20,7 +20,17 @@ class ThemeCubit extends Cubit<ThemeState> {
   void _loadTheme() {
     final isDark = _prefs.getBool(AppConfig.prefIsDarkMode);
     if (isDark == null) {
-      emit(const ThemeState(ThemeMode.system));
+      // No saved preference yet (first launch). ThemeMode.system makes
+      // MaterialApp render using the OS brightness, but any UI that
+      // compares themeMode == ThemeMode.dark (e.g. the theme switch)
+      // would incorrectly show "Light" even when the OS/app is actually
+      // dark. Resolve the platform brightness immediately into an
+      // explicit ThemeMode so the emitted state and the rendered theme
+      // always agree from the very first frame.
+      final platformBrightness =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness;
+      final resolvedDark = platformBrightness == Brightness.dark;
+      emit(ThemeState(resolvedDark ? ThemeMode.dark : ThemeMode.light));
     } else {
       emit(ThemeState(isDark ? ThemeMode.dark : ThemeMode.light));
     }

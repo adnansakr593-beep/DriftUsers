@@ -1,4 +1,3 @@
-import 'package:drift_app/features/auth/domain/usecases/email_link_auth_usecase.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/app_user.dart';
@@ -12,14 +11,12 @@ class AuthCubit extends Cubit<AuthState> {
   final SignInUseCase _signInUseCase;
   final SignUpUseCase _signUpUseCase;
   final SignOutUseCase _signOutUseCase;
-  final EmailLinkAuthUsecase _emailLinkAuthUsecase;
 
   AuthCubit({
     required SignInUseCase signInUseCase,
     required SignUpUseCase signUpUseCase,
     required SignOutUseCase signOutUseCase,
-    required EmailLinkAuthUsecase emailLinkAuthUsecase,
-  })  : _emailLinkAuthUsecase = emailLinkAuthUsecase,
+  })  : 
         _signInUseCase = signInUseCase,
         _signUpUseCase = signUpUseCase,
         _signOutUseCase = signOutUseCase,
@@ -60,15 +57,6 @@ class AuthCubit extends Cubit<AuthState> {
     );
   }
 
-  Future<void> emailLinkAuth(
-      ) async {
-    emit(const AuthLoading());
-    final result = await _emailLinkAuthUsecase();
-    result.fold(
-      (failure) => emit(AuthError(failure.message)),
-      (_) => emit(const AuthInitial()),
-    );
-  }
 
   void reset() => emit(const AuthInitial());
 }

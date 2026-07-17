@@ -94,8 +94,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, void>> emailLinkAuth(
-      ) async {
+  Future<Either<Failure, void>> emailLinkAuth() async {
     try {
       await _dataSource.emailLinkAuth();
       return const Right(null);
@@ -104,4 +103,29 @@ class AuthRepositoryImpl implements AuthRepository {
       return Left(UnknownFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> sendEmailVerification() async {
+    try {
+      await _dataSource.sendEmailVerification();
+      return const Right(null);
+    } on AuthException catch (e) {
+      return Left(AuthFailure(e.message));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> reloadAndCheckVerified() async {
+    try {
+      final verified = await _dataSource.reloadAndCheckVerified();
+      return Right(verified);
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  @override
+  bool get isEmailVerified => _dataSource.isEmailVerified;
 }

@@ -185,6 +185,7 @@ class _MapPageState extends State<MapPage> {
     });
   }
 
+  // changed _maybeShowRatingDialog:
   void _maybeShowRatingDialog(TripState tripState) {
     if (tripState is! TripCompleted) return;
     final trip = tripState.trip;
@@ -193,6 +194,12 @@ class _MapPageState extends State<MapPage> {
     if (_ratingDialogShownFor.contains(trip.id)) return;
 
     _ratingDialogShownFor.add(trip.id);
+    // Capture the theme synchronously, at the correct map_page ancestor,
+    // before the async post-frame gap. Resolving Theme.of(context) only
+    // after the frame callback fires can race with Navigator/Overlay
+    // rebuilds triggered by the same trip-completion state change,
+    // producing a dialog with the wrong (default) DialogTheme/text style.
+    final capturedTheme = Theme.of(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ratingDialog(
@@ -200,6 +207,7 @@ class _MapPageState extends State<MapPage> {
         tripId: trip.id,
         driverId: trip.driverId!,
         driverName: trip.driverName ?? 'your driver',
+        theme: capturedTheme,
       );
     });
   }

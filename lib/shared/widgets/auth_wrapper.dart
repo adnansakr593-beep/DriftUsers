@@ -1,4 +1,5 @@
 import 'package:drift_app/core/di/injection.dart';
+import 'package:drift_app/features/auth/presentation/pages/email_verification_page.dart';
 import 'package:drift_app/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:drift_app/features/map/presentation/pages/map_page.dart';
 import 'package:drift_app/shared/services/fcm_service.dart';
@@ -17,6 +18,9 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
   late final PresenceService _presence;
   bool _fcmInitialized = false;
+  bool _checkingVerification = false;
+  bool? _emailVerified;
+  String? _checkedForUid;
 
   @override
   void initState() {
@@ -37,6 +41,7 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
     if (user == null) return;
     if (state == AppLifecycleState.resumed) {
       _presence.setOnline();
+      _refreshVerification(user);
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       _presence.setOffline();
@@ -58,6 +63,29 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _refreshVerification(User user) async {
+    if (_checkingVerification) return;
+    if (_checkedForUid == user.uid && _emailVerified == true) return;
+    _checkingVerification = true;
+    try {
+      await user.reload();
+      final refreshed = FirebaseAuth.instance.currentUser;
+      if (!mounted) return;
+      setState(() {
+        _emailVerified = refreshed?.emailVerified ?? false;
+        _checkedForUid = user.uid;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _emailVerified = user.emailVerified;
+        _checkedForUid = user.uid;
+      });
+    } finally {
+      _checkingVerification = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<User?>(
@@ -73,16 +101,35 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
           );
         }
 
-        if (snapshot.hasData && snapshot.data != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _presence.setOnline();
-            _initFcmIfNeeded();
-          });
-          return const MapPage();
+        final user = snapshot.data;
+
+        if (user == null) {
+          _fcmInitialized = false;
+          _emailVerified = null;
+          _checkedForUid = null;
+          return const SignInPage();
         }
 
-        _fcmInitialized = false;
-        return const SignInPage();
+        if (_checkedForUid != user.uid) {
+          _refreshVerification(user);
+          final colors = Theme.of(context).colorScheme;
+          return Scaffold(
+            backgroundColor: colors.background,
+            body: Center(
+              child: CircularProgressIndicator(color: colors.primary),
+            ),
+          );
+        }
+
+        if (_emailVerified == false) {
+          return const EmailVerificationPage();
+        }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _presence.setOnline();
+          _initFcmIfNeeded();
+        });
+        return const MapPage();
       },
     );
   }

@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'package:drift_app/features/auth/presentation/pages/email_link_auth_page.dart';
+import 'package:drift_app/features/auth/presentation/pages/email_verification_page.dart';
 import 'package:drift_app/shared/widgets/app_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,18 +74,12 @@ class _SignUpPageState extends State<SignUpPage> {
                       ],
                     ),
                   ),
+                  // changed listener
                   BlocConsumer<AuthCubit, AuthState>(
                     listener: (context, state) {
                       if (state is AuthSuccess) {
                         Navigator.pushReplacementNamed(
-                            context, EmailLinkAuthPage.id);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: const Text('Sign in here to join Drift'),
-                            backgroundColor: colors.surface,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                            context, EmailVerificationPage.id);
                       } else if (state is AuthError) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(

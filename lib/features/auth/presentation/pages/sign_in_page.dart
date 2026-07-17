@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+import 'package:drift_app/features/auth/presentation/pages/email_verification_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -89,11 +91,21 @@ class _SignInPageState extends State<SignInPage> {
                   ),
                   const SizedBox(height: 20),
                   MultiBlocListener(
+                    // changed listener block inside MultiBlocListener
                     listeners: [
                       BlocListener<AuthCubit, AuthState>(
                         listener: (context, state) {
                           if (state is AuthSuccess) {
-                            Navigator.pushReplacementNamed(context, MapPage.id);
+                            final verified =
+                                FirebaseAuth.instance.currentUser?.emailVerified ??
+                                    false;
+                            if (verified) {
+                              Navigator.pushReplacementNamed(
+                                  context, MapPage.id);
+                            } else {
+                              Navigator.pushReplacementNamed(
+                                  context, EmailVerificationPage.id);
+                            }
                           } else if (state is AuthError) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -108,6 +120,8 @@ class _SignInPageState extends State<SignInPage> {
                       BlocListener<GoogleAuthCubit, GoogleAuthState>(
                         listener: (context, state) {
                           if (state is GoogleAuthSuccess) {
+                            // Google-authenticated accounts are always
+                            // provider-verified — no email verification gate.
                             Navigator.pushReplacementNamed(context, MapPage.id);
                           } else if (state is GoogleAuthError) {
                             ScaffoldMessenger.of(context).showSnackBar(

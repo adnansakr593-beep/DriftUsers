@@ -1,5 +1,3 @@
-import 'package:drift_app/features/auth/presentation/cubit/email_link_auth_cubit.dart';
-import 'package:drift_app/features/auth/presentation/pages/email_link_auth_page.dart';
 import 'package:drift_app/features/profile/presentation/pages/history_page.dart';
 import 'package:drift_app/shared/widgets/auth_wrapper.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -17,7 +15,8 @@ import 'features/auth/presentation/pages/sign_up_page.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/map/presentation/pages/map_page.dart';
 import 'features/profile/presentation/cubit/profile_cubit.dart';
-
+// added import
+import 'package:drift_app/features/auth/presentation/pages/email_verification_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -36,7 +35,6 @@ class DriftApp extends StatelessWidget {
         BlocProvider(create: (_) => sl<AuthCubit>()),
         BlocProvider(create: (_) => sl<GoogleAuthCubit>()),
         BlocProvider(create: (_) => sl<ForgotPasswordCubit>()),
-        BlocProvider(create: (_) => sl<EmailLinkAuthCubit>()),
         BlocProvider(create: (_) => sl<ProfileCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
@@ -47,13 +45,14 @@ class DriftApp extends StatelessWidget {
             darkTheme: AppTheme.dark,
             themeMode: themeState.themeMode,
             debugShowCheckedModeBanner: false,
+            // changed routes map
             routes: {
               SignInPage.id: (_) => const SignInPage(),
               SignUpPage.id: (_) => const SignUpPage(),
               ForgotPasswordPage.id: (_) => const ForgotPasswordPage(),
               MapPage.id: (_) => const MapPage(),
               HistoryPage.id: (_) => const HistoryPage(),
-              EmailLinkAuthPage.id: (_) => const EmailLinkAuthPage()
+              EmailVerificationPage.id: (_) => const EmailVerificationPage(),
             },
             home: const AuthWrapper(),
           );

@@ -18,6 +18,9 @@ abstract class AuthRemoteDataSource {
   Future<void> signOut();
   Future<void> sendPasswordResetEmail(String email);
   Future<void> emailLinkAuth();
+  Future<void> sendEmailVerification();
+  Future<bool> reloadAndCheckVerified();
+  bool get isEmailVerified;
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -64,13 +67,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         password: password,
       );
       await credential.user!.updateDisplayName(displayName);
+      // A brand-new password account is never verified — send the
+      // verification email immediately as part of sign-up so the rider
+      // is never left in a state with no verification email sent.
+      try {
+        await credential.user!.sendEmailVerification();
+      } catch (_) {}
       return _createUserDocument(credential.user!, displayName: displayName);
     } on FirebaseAuthException catch (e) {
       throw AuthException(code: e.code, message: _authErrorMessage(e.code));
     }
   }
 
-  @override
   @override
   Future<UserModel> signInWithGoogle() async {
     try {
@@ -132,11 +140,37 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> emailLinkAuth() async {
     try {
       _auth.currentUser?.sendEmailVerification();
-      print('Successfully signed in with email link!');
     } on FirebaseAuthException catch (e) {
       throw AuthException(code: e.code, message: _authErrorMessage(e.code));
     }
   }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthException(code: 'no-user', message: 'Not signed in');
+    }
+    if (user.emailVerified) return;
+    try {
+      await user.sendEmailVerification();
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(code: e.code, message: _authErrorMessage(e.code));
+    }
+  }
+
+  @override
+  Future<bool> reloadAndCheckVerified() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    try {
+      await user.reload();
+    } catch (_) {}
+    return _auth.currentUser?.emailVerified ?? false;
+  }
+
+  @override
+  bool get isEmailVerified => _auth.currentUser?.emailVerified ?? false;
 
   Future<UserModel> _ensureUserDocument(User user) async {
     final ref = _firestore.collection(AppConfig.usersCollection).doc(user.uid);

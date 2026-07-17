@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:drift_app/features/auth/domain/usecases/email_link_auth_usecase.dart';
 import 'package:drift_app/features/saved_location/data/datasources/saved_locations_datasource.dart';
 import 'package:drift_app/features/saved_location/data/repository/saved_locations_repository_impl.dart';
 import 'package:drift_app/features/saved_location/domain/repositories/saved_locations_repository.dart';
@@ -21,6 +20,9 @@ import '../network/http_client.dart';
 import '../theme/theme_cubit.dart';
 
 // Auth
+import '../../features/auth/domain/usecases/send_email_verification_usecase.dart';
+import '../../features/auth/domain/usecases/check_email_verified_usecase.dart';
+import '../../features/auth/presentation/cubit/email_verification_cubit.dart';
 import '../../features/auth/data/datasources/auth_remote_datasource.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
@@ -118,19 +120,27 @@ void _registerAuth() {
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(dataSource: sl<AuthRemoteDataSource>()),
   );
+
+  // inside _registerAuth(), after existing registrations
+  sl.registerLazySingleton(() => SendEmailVerificationUseCase(sl<AuthRepository>()));
+  sl.registerLazySingleton(() => CheckEmailVerifiedUseCase(sl<AuthRepository>()));
+  sl.registerFactory(
+    () => EmailVerificationCubit(
+      sendUseCase: sl<SendEmailVerificationUseCase>(),
+      checkUseCase: sl<CheckEmailVerifiedUseCase>(),
+    ),
+  );
   sl.registerLazySingleton(() => SignInUseCase(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignUpUseCase(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignInGoogleUseCase(sl<AuthRepository>()));
   sl.registerLazySingleton(() => SignOutUseCase(sl<AuthRepository>()));
   sl.registerLazySingleton(() => ForgotPasswordUseCase(sl<AuthRepository>()));
-  sl.registerLazySingleton(() => EmailLinkAuthUsecase(sl<AuthRepository>()));
 
   sl.registerFactory(
     () => AuthCubit(
       signInUseCase: sl<SignInUseCase>(),
       signUpUseCase: sl<SignUpUseCase>(),
       signOutUseCase: sl<SignOutUseCase>(),
-      emailLinkAuthUsecase: sl<EmailLinkAuthUsecase>()
     ),
   );
   sl.registerFactory(

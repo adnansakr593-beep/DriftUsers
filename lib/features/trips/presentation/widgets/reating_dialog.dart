@@ -9,131 +9,151 @@ Future<void> ratingDialog(
   required String tripId,
   required String driverId,
   required String driverName,
+  ThemeData? theme,
 }) async {
   double selected = 5;
   bool submitting = false;
+
+  // Capture the theme synchronously at the call site (or use the one
+  // passed in from the caller). Resolving Theme.of(context) lazily
+  // inside the showDialog builder can race with Navigator/Overlay
+  // rebuilds triggered by the same trip-completion state change that
+  // opens this dialog, causing it to fall back to a default (unstyled)
+  // theme instead of the app's actual theme. Wrapping the dialog content
+  // explicitly in this captured Theme removes that race entirely.
+  final resolvedTheme = theme ?? Theme.of(context);
 
   await showDialog(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) {
-      final colors = Theme.of(dialogContext).colorScheme;
-      return StatefulBuilder(
-        builder: (context, setState) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 200, horizontal: 25),
-            child: GlassContainer(
-              border: Border.all(
-                  color: colors.onSurface.withOpacity(0.3), width: 2),
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Center(
-                    child: Text(
-                      'Rate $driverName',
-                      style: TextStyle(
-                        fontFamily: fontFamily,
-                        color: colors.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 5,
-                  ),
-                  Text(
-                    'How was this Driver?',
-                    style: TextStyle(
-                      color: colors.onSurface.withOpacity(0.6),
-                      fontFamily: fontFamily,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(5, (i) {
-                      final starValue = i + 1;
-                      return IconButton(
-                        onPressed: submitting
-                            ? null
-                            : () =>
-                                setState(() => selected = starValue.toDouble()),
-                        icon: Icon(
-                          starValue <= selected
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
-                          color: const Color(0xFFFFBE0B),
-                          size: 34,
+      return Theme(
+        data: resolvedTheme,
+        child: Builder(
+          builder: (themedContext) {
+            final colors = Theme.of(themedContext).colorScheme;
+            return StatefulBuilder(
+              builder: (context, setState) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 200, horizontal: 25),
+                  child: GlassContainer(
+                    border: Border.all(
+                        color: colors.onSurface.withOpacity(0.3), width: 2),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 40, vertical: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Center(
+                          child: Text(
+                            'Rate $driverName',
+                            style: TextStyle(
+                              fontFamily: fontFamily,
+                              color: colors.onSurface,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                      );
-                    }),
-                  ),
-                  if (submitting) ...[
-                    const SizedBox(height: 12),
-                    const CircularProgressIndicator(strokeWidth: 2),
-                  ],
-                  const SizedBox(
-                    height: 2,
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          text: 'Skip',
-                          onTap: submitting
-                              ? null
-                              : () => Navigator.pop(dialogContext),
+                        const SizedBox(
+                          height: 5,
                         ),
-                      ),
-                      const SizedBox(
-                        width: 18,
-                      ),
-                      Expanded(
-                        child: AppButton(
-                          text: 'Submit',
-                          onTap: submitting
-                              ? null
-                              : () async {
-                                  setState(() => submitting = true);
-                                  try {
-                                    await RatingService.instance
-                                        .submitDriverRating(
-                                      tripId: tripId,
-                                      driverId: driverId,
-                                      rating: selected,
-                                    );
-                                  } catch (e) {
-                                    debugPrint(e.toString());
+                        Text(
+                          'How was this Driver?',
+                          style: TextStyle(
+                            color: colors.onSurface.withOpacity(0.6),
+                            fontFamily: fontFamily,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(5, (i) {
+                            final starValue = i + 1;
+                            return IconButton(
+                              onPressed: submitting
+                                  ? null
+                                  : () => setState(
+                                      () => selected = starValue.toDouble()),
+                              icon: Icon(
+                                starValue <= selected
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                color: const Color(0xFFFFBE0B),
+                                size: 34,
+                              ),
+                            );
+                          }),
+                        ),
+                        if (submitting) ...[
+                          const SizedBox(height: 12),
+                          const CircularProgressIndicator(strokeWidth: 2),
+                        ],
+                        const SizedBox(
+                          height: 2,
+                        ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: AppButton(
+                                text: 'Skip',
+                                onTap: submitting
+                                    ? null
+                                    : () => Navigator.pop(dialogContext),
+                              ),
+                            ),
+                            const SizedBox(
+                              width: 18,
+                            ),
+                            Expanded(
+                              child: AppButton(
+                                text: 'Submit',
+                                onTap: submitting
+                                    ? null
+                                    : () async {
+                                        setState(() => submitting = true);
+                                        try {
+                                          await RatingService.instance
+                                              .submitDriverRating(
+                                            tripId: tripId,
+                                            driverId: driverId,
+                                            rating: selected,
+                                          );
+                                        } catch (e) {
+                                          debugPrint(e.toString());
 
-                                    if (dialogContext.mounted) {
-                                      ScaffoldMessenger.of(dialogContext)
-                                          .showSnackBar(
-                                        const SnackBar(
-                                          content:
-                                              Text('Failed to submit rating'),
-                                        ),
-                                      );
-                                    }
-                                  } finally {
-                                    if (dialogContext.mounted) {
-                                      Navigator.pop(dialogContext);
-                                    }
-                                  }
-                                },
-                        ),
-                      ),
-                    ],
-                  )
-                ],
-              ),
-            ),
-          );
-        },
+                                          if (dialogContext.mounted) {
+                                            ScaffoldMessenger.of(
+                                                    dialogContext)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                    'Failed to submit rating'),
+                                              ),
+                                            );
+                                          }
+                                        } finally {
+                                          if (dialogContext.mounted) {
+                                            Navigator.pop(dialogContext);
+                                          }
+                                        }
+                                      },
+                              ),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        ),
       );
     },
   );
