@@ -1,10 +1,10 @@
 import 'package:drift_app/core/const/const.dart';
+import 'package:drift_app/shared/services/rating_service.dart';
 import 'package:drift_app/shared/widgets/app_button.dart';
 import 'package:drift_app/shared/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
-import '../services/rating_service.dart';
 
-Future<void> showDriverRatingDialog(
+Future<void> ratingDialog(
   BuildContext context, {
   required String tripId,
   required String driverId,
@@ -93,41 +93,6 @@ Future<void> showDriverRatingDialog(
                       const SizedBox(
                         width: 18,
                       ),
-                      // Expanded(
-                      //   child: AppButton(
-                      //     text: 'Submit',
-                      //     onTap: submitting
-                      //         ? null
-                      //         : () async {
-                      //             setState(() => submitting = true);
-                      //             try {
-                      //               await RatingService.instance
-                      //                   .submitDriverRating(
-                      //                 tripId: tripId,
-                      //                 driverId: driverId,
-                      //                 rating: selected,
-                      //               );
-                      //             } catch (e) {
-                      //               debugPrint(e.toString());
-
-                      //               if (dialogContext.mounted) {
-                      //                 ScaffoldMessenger.of(dialogContext)
-                      //                     .showSnackBar(
-                      //                   const SnackBar(
-                      //                     content:
-                      //                         Text('Failed to submit rating'),
-                      //                   ),
-                      //                 );
-                      //               }
-                      //             } finally {
-                      //               if (dialogContext.mounted) {
-                      //                 Navigator.pop(dialogContext);
-                      //               }
-                      //             }
-                      //           },
-                      //   ),
-                      // ),
-
                       Expanded(
                         child: AppButton(
                           text: 'Submit',
@@ -142,23 +107,21 @@ Future<void> showDriverRatingDialog(
                                       driverId: driverId,
                                       rating: selected,
                                     );
-                                    if (dialogContext.mounted) {
-                                      Navigator.pop(dialogContext);
-                                    }
                                   } catch (e) {
-                                    debugPrint(
-                                        'Driver rating submit failed: $e');
+                                    debugPrint(e.toString());
+
                                     if (dialogContext.mounted) {
-                                      setState(() => submitting = false);
                                       ScaffoldMessenger.of(dialogContext)
                                           .showSnackBar(
                                         const SnackBar(
-                                          content: Text(
-                                            'Failed to submit rating. Please try again.',
-                                          ),
-                                          backgroundColor: Colors.red,
+                                          content:
+                                              Text('Failed to submit rating'),
                                         ),
                                       );
+                                    }
+                                  } finally {
+                                    if (dialogContext.mounted) {
+                                      Navigator.pop(dialogContext);
                                     }
                                   }
                                 },

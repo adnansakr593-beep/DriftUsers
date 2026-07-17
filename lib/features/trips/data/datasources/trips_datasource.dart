@@ -8,7 +8,11 @@ import '../models/ride_request_model.dart';
 
 abstract class TripsDataSource {
   Future<String> createRideRequest(RideRequestModel request);
-  Future<void> cancelRideRequest(String requestId);
+  Future<void> cancelRideRequest(
+    String requestId, {
+    String? tripId,
+    String? driverId,
+  });
   Stream<RiderActiveTripModel?> watchRideRequest(String requestId);
   Stream<RiderActiveTripModel?> watchTripDoc(String tripId);
   Stream<RiderActiveTripModel?> watchActiveTrip(String userId);
@@ -65,12 +69,40 @@ class TripsDataSourceImpl implements TripsDataSource {
   }
 
   @override
-  Future<void> cancelRideRequest(String requestId) async {
+  Future<void> cancelRideRequest(
+    String requestId, {
+    String? tripId,
+    String? driverId,
+  }) async {
     try {
-      await _firestore
-          .collection(AppConfig.rideRequestsCollection)
-          .doc(requestId)
-          .update({'status': 'cancelled'});
+      final batch = _firestore.batch();
+
+      batch.update(
+        _firestore
+            .collection(AppConfig.rideRequestsCollection)
+            .doc(requestId),
+        {'status': 'cancelled', 'acceptedBy': null},
+      );
+
+      // If the ride has already been accepted, the driver is listening to
+      // the trips/{tripId} document, not ride_requests/{requestId}. Both
+      // must be updated so the driver is notified immediately and never
+      // gets stuck on a cancelled trip.
+      if (tripId != null && tripId.isNotEmpty) {
+        batch.update(
+          _firestore.collection(AppConfig.tripsCollection).doc(tripId),
+          {'status': 'cancelled'},
+        );
+
+        if (driverId != null && driverId.isNotEmpty) {
+          batch.update(
+            _firestore.collection(AppConfig.driversCollection).doc(driverId),
+            {'isAvailable': true},
+          );
+        }
+      }
+
+      await batch.commit();
     } catch (e) {
       throw ServerException(e.toString());
     }

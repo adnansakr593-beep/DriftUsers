@@ -1,3 +1,5 @@
+import 'package:drift_app/features/auth/presentation/cubit/email_link_auth_cubit.dart';
+import 'package:drift_app/features/auth/presentation/pages/email_link_auth_page.dart';
 import 'package:drift_app/features/profile/presentation/pages/history_page.dart';
 import 'package:drift_app/shared/widgets/auth_wrapper.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -34,6 +36,7 @@ class DriftApp extends StatelessWidget {
         BlocProvider(create: (_) => sl<AuthCubit>()),
         BlocProvider(create: (_) => sl<GoogleAuthCubit>()),
         BlocProvider(create: (_) => sl<ForgotPasswordCubit>()),
+        BlocProvider(create: (_) => sl<EmailLinkAuthCubit>()),
         BlocProvider(create: (_) => sl<ProfileCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
@@ -50,6 +53,7 @@ class DriftApp extends StatelessWidget {
               ForgotPasswordPage.id: (_) => const ForgotPasswordPage(),
               MapPage.id: (_) => const MapPage(),
               HistoryPage.id: (_) => const HistoryPage(),
+              EmailLinkAuthPage.id: (_) => const EmailLinkAuthPage()
             },
             home: const AuthWrapper(),
           );

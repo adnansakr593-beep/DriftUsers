@@ -1,6 +1,5 @@
 import 'package:drift_app/features/trips/data/models/ride_active_trip_model.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
 
@@ -16,14 +15,22 @@ class TripHistoryCard extends StatelessWidget {
         isCancelled ? Colors.redAccent : const Color(0xFF00C9A7);
     final date = trip.completedAt ?? trip.createdAt;
 
+    // Always show the real, resolved destination address. If it's
+    // missing, fall back to coordinates instead of a generic label.
+    final destinationDisplay = trip.destinationName.isNotEmpty
+        ? trip.destinationName
+        : (trip.destination != null
+            ? '${trip.destination!.latitude.toStringAsFixed(5)}, '
+                '${trip.destination!.longitude.toStringAsFixed(5)}'
+            : 'Destination');
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.04),
         borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: colors.onSurface.withOpacity(0.15), width: 1),
+        border: Border.all(color: colors.onSurface.withOpacity(0.15), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,8 +38,8 @@ class TripHistoryCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(8),
@@ -95,9 +102,7 @@ class TripHistoryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      trip.destinationName.isNotEmpty
-                          ? trip.destinationName
-                          : 'Destination',
+                      destinationDisplay,
                       style: TextStyle(
                         color: colors.onSurface,
                         fontSize: 12,

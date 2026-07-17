@@ -6,6 +6,14 @@ class CancelRideRequestUseCase {
   final TripsRepository _repository;
   CancelRideRequestUseCase(this._repository);
 
-  Future<Either<Failure, void>> call(String requestId) =>
-      _repository.cancelRideRequest(requestId);
+  Future<Either<Failure, void>> call(
+    String requestId, {
+    String? tripId,
+    String? driverId,
+  }) =>
+      _repository.cancelRideRequest(
+        requestId,
+        tripId: tripId,
+        driverId: driverId,
+      );
 }

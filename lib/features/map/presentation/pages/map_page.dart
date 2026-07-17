@@ -8,6 +8,7 @@ import 'package:drift_app/features/saved_location/domain/entities/saved_location
 import 'package:drift_app/features/saved_location/presentation/cubits/saved_locations_cubit.dart';
 import 'package:drift_app/features/saved_location/presentation/pages/add_location_page.dart';
 import 'package:drift_app/features/saved_location/presentation/widgets/saved_location_options_dialog.dart';
+import 'package:drift_app/features/trips/presentation/widgets/reating_dialog.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,9 +18,9 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../../../shared/widgets/rating_dialog.dart';
 import '../../domain/entities/route_result.dart';
 import '../../domain/usecases/get_route_usecase.dart';
+import '../../domain/usecases/reverse_geocode_usecase.dart';
 import '../cubit/map_cubit.dart';
 import '../widgets/fab_btn.dart';
 import '../widgets/map_drawer.dart';
@@ -85,13 +86,45 @@ class _MapPageState extends State<MapPage> {
     setState(() => _mapReady = true);
   }
 
+  /// Returns a human-readable "lat, lng" fallback string used whenever a
+  /// real address cannot be resolved. This is shown to the rider AND to
+  /// the driver instead of any generic placeholder text.
+  String _coordsString(LatLng point) =>
+      '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}';
+
+  /// Resolves a real, human-readable address for [point] via reverse
+  /// geocoding. Falls back to the raw coordinates if reverse geocoding
+  /// fails or returns an empty result — never a generic label like
+  /// "Selected Location" or "Destination".
+  Future<String> _resolveAddressOrCoords(LatLng point) async {
+    try {
+      final result =
+          await sl<ReverseGeocodeUseCase>()(point.latitude, point.longitude);
+      return result.fold(
+        (_) => _coordsString(point),
+        (address) => address.trim().isNotEmpty ? address : _coordsString(point),
+      );
+    } catch (_) {
+      return _coordsString(point);
+    }
+  }
+
   Future<void> _goToSaved(SavedLocation loc) async {
     final point = LatLng(loc.lat, loc.lng);
+    // The driver must always see the real resolved address, never the
+    // rider's custom label. Prefer the address already stored alongside
+    // the saved location; if it's missing, resolve it live.
+    final actualAddress = loc.address.trim().isNotEmpty
+        ? loc.address
+        : await _resolveAddressOrCoords(point);
     await _mapCubit.getRoute(
       destination: point,
-      destinationName: loc.name,
+      destinationName: actualAddress,
     );
-    _tripSheetKey.currentState?.prefillSearch(loc.name);
+    // The rider still sees their own custom label in the search bar, but
+    // the trip sheet also tracks the real address for submission.
+    _tripSheetKey.currentState
+        ?.prefillSearch(loc.name, actualAddress: actualAddress);
   }
 
   void _clearRoute() {
@@ -106,6 +139,7 @@ class _MapPageState extends State<MapPage> {
     setState(() => _tileUrl = url);
     _mapCubit.setTileUrl(url);
   }
+
   Future<void> _refreshDriverRoute({
     required LatLng driverLocation,
     required LatLng target,
@@ -161,7 +195,7 @@ class _MapPageState extends State<MapPage> {
     _ratingDialogShownFor.add(trip.id);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showDriverRatingDialog(
+      ratingDialog(
         context,
         tripId: trip.id,
         driverId: trip.driverId!,
@@ -250,14 +284,19 @@ class _MapPageState extends State<MapPage> {
                       minZoom: 5,
                       maxZoom: 19,
                       onMapReady: _onMapReady,
-                      onTap: (_, point) {
+                      onTap: (_, point) async {
                         if (mapState.myLocation == null) return;
+                        // Resolve the real address for wherever the rider
+                        // taps on the map. Never fall back to a generic
+                        // label — coordinates are used instead if reverse
+                        // geocoding fails.
+                        final address = await _resolveAddressOrCoords(point);
                         _mapCubit.getRoute(
                           destination: point,
-                          destinationName: 'Selected Location',
+                          destinationName: address,
                         );
                         _tripSheetKey.currentState
-                            ?.prefillSearch('Selected Location');
+                            ?.prefillSearch(address, actualAddress: address);
                       },
                     ),
                     children: [

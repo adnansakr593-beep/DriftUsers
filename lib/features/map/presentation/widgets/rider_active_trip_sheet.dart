@@ -1,6 +1,5 @@
 import 'package:drift_app/features/trips/data/models/ride_active_trip_model.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../features/trips/presentation/cubit/trip_cubit.dart';
 import '../../../../shared/widgets/glass_container.dart';
@@ -195,96 +194,114 @@ class _DriverCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colors.onSurface.withOpacity(0.1)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 26,
-            backgroundColor: colors.surface,
-            backgroundImage:
-                trip.driverPhoto != null && trip.driverPhoto!.isNotEmpty
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: colors.surface,
+                backgroundImage: trip.driverPhoto != null
                     ? NetworkImage(trip.driverPhoto!)
                     : null,
-            child: trip.driverPhoto == null || trip.driverPhoto!.isEmpty
-                ? Icon(
-                    Icons.person_rounded,
-                    color: colors.onSurface,
-                    size: 26,
-                  )
-                : null,
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  trip.driverName ?? 'Driver',
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    fontFamily: AppConfig.fontFamily,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  trip.driverPhone ?? 'cant found his number',
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    fontFamily: AppConfig.fontFamily,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
+                child: trip.driverPhoto == null
+                    ? Icon(Icons.person_rounded,
+                        color: colors.onSurface, size: 26)
+                    : null,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.star_rounded,
-                        color: Color(0xFFFFBE0B), size: 14),
-                    const SizedBox(width: 3),
                     Text(
-                      trip.driverRating.toStringAsFixed(1),
+                      trip.driverName ?? 'Driver',
                       style: TextStyle(
-                        color: colors.onSurface.withOpacity(0.7),
-                        fontSize: 12,
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
                         fontFamily: AppConfig.fontFamily,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${trip.vehicleModel ?? ''} • ${trip.vehiclePlate ?? ''}',
-                      style: TextStyle(
-                        color: colors.onSurface.withOpacity(0.5),
-                        fontSize: 12,
-                        fontFamily: AppConfig.fontFamily,
-                      ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        const Icon(Icons.star_rounded,
+                            color: Color(0xFFFFBE0B), size: 14),
+                        const SizedBox(width: 3),
+                        Text(
+                          trip.driverRating.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: colors.onSurface.withOpacity(0.7),
+                            fontSize: 12,
+                            fontFamily: AppConfig.fontFamily,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${trip.vehicleModel ?? ''} • ${trip.vehiclePlate ?? ''}',
+                          style: TextStyle(
+                            color: colors.onSurface.withOpacity(0.5),
+                            fontSize: 12,
+                            fontFamily: AppConfig.fontFamily,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
-          ),
-          Column(
-            children: [
-              Text(
-                'EGP ${trip.offeredPrice.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  color: Color(0xFF00C9A7),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                  fontFamily: AppConfig.fontFamily,
-                ),
               ),
-              Text(
-                trip.tripMode,
-                style: TextStyle(
-                  color: colors.onSurface.withOpacity(0.4),
-                  fontSize: 10,
-                  fontFamily: AppConfig.fontFamily,
-                ),
+              Column(
+                children: [
+                  Text(
+                    'EGP ${trip.offeredPrice.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                      color: Color(0xFF00C9A7),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      fontFamily: AppConfig.fontFamily,
+                    ),
+                  ),
+                  Text(
+                    trip.tripMode,
+                    style: TextStyle(
+                      color: colors.onSurface.withOpacity(0.4),
+                      fontSize: 10,
+                      fontFamily: AppConfig.fontFamily,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
+          if (trip.driverPhone != null && trip.driverPhone!.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: colors.onSurface.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.phone_rounded,
+                      color: colors.onSurface.withOpacity(0.7), size: 15),
+                  const SizedBox(width: 8),
+                  Text(
+                    trip.driverPhone!,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: AppConfig.fontFamily,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -298,6 +315,17 @@ class _TripInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The destination text must always reflect the real, resolved
+    // address (driver-facing). If it's missing for any reason, fall back
+    // to the raw coordinates rather than a generic label like
+    // "Destination".
+    final displayName = trip.destinationName.isNotEmpty
+        ? trip.destinationName
+        : (trip.destination != null
+            ? '${trip.destination!.latitude.toStringAsFixed(5)}, '
+                '${trip.destination!.longitude.toStringAsFixed(5)}'
+            : 'Destination');
+
     return Row(
       children: [
         const Icon(Icons.location_on_rounded,
@@ -305,9 +333,7 @@ class _TripInfoRow extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            trip.destinationName.isNotEmpty
-                ? trip.destinationName
-                : 'Destination',
+            displayName,
             style: TextStyle(
               color: colors.onSurface,
               fontSize: 13,

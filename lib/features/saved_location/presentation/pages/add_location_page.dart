@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
+
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../features/map/domain/entities/place_suggestion.dart';
@@ -130,6 +131,11 @@ class _AddLocationPageState extends State<AddLocationPage> {
     if (_tab == 1) _mapCtrl.move(_pickedPoint!, 15);
   }
 
+  /// Human-readable coordinate fallback used whenever a real address
+  /// cannot be resolved, instead of any generic placeholder text.
+  String _coordsString(LatLng point) =>
+      '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}';
+
   Future<String> _reverseGeocode(LatLng point) async {
     try {
       final url = Uri.parse(
@@ -139,9 +145,13 @@ class _AddLocationPageState extends State<AddLocationPage> {
       final res = await http
           .get(url, headers: {'User-Agent': AppConfig.nominatimUserAgent});
       final data = jsonDecode(res.body) as Map<String, dynamic>;
-      return data['display_name'] as String? ?? '';
+      final displayName = data['display_name'] as String?;
+      if (displayName != null && displayName.trim().isNotEmpty) {
+        return displayName;
+      }
+      return _coordsString(point);
     } catch (_) {
-      return '';
+      return _coordsString(point);
     }
   }
 
@@ -156,6 +166,13 @@ class _AddLocationPageState extends State<AddLocationPage> {
       return;
     }
 
+    // The saved location's "address" field is the real, actual address
+    // that will always be shown to the driver — never the custom label
+    // (name), and never left empty/generic; fall back to coordinates.
+    final resolvedAddress = _pickedAddress.trim().isNotEmpty
+        ? _pickedAddress
+        : _coordsString(_pickedPoint!);
+
     setState(() => _saving = true);
 
     try {
@@ -168,7 +185,7 @@ class _AddLocationPageState extends State<AddLocationPage> {
             name: name,
             lat: _pickedPoint!.latitude,
             lng: _pickedPoint!.longitude,
-            address: _pickedAddress,
+            address: resolvedAddress,
           ),
         );
       } else {
@@ -179,7 +196,7 @@ class _AddLocationPageState extends State<AddLocationPage> {
             name: name,
             lat: _pickedPoint!.latitude,
             lng: _pickedPoint!.longitude,
-            address: _pickedAddress,
+            address: resolvedAddress,
           ),
         );
       }
@@ -297,7 +314,7 @@ class _AddLocationPageState extends State<AddLocationPage> {
                       child: Text(
                         _pickedAddress.isNotEmpty
                             ? _pickedAddress
-                            : '${_pickedPoint!.latitude.toStringAsFixed(4)}, ${_pickedPoint!.longitude.toStringAsFixed(4)}',
+                            : _coordsString(_pickedPoint!),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontSize: 12),
@@ -359,7 +376,9 @@ class _AddLocationPageState extends State<AddLocationPage> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              _pickedAddress,
+              _pickedAddress.isNotEmpty
+                  ? _pickedAddress
+                  : _coordsString(_pickedPoint!),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: colors.onSurface, fontSize: 12),
