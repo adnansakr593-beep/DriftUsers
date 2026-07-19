@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/glass_container.dart';
+import '../../../../shared/widgets/skeletons/skeletons.dart';
 import '../../../map/presentation/pages/map_page.dart';
 import '../../../trips/presentation/cubit/history_cubit.dart';
 import '../../../trips/presentation/widgets/trip_history_card.dart';
@@ -155,10 +156,7 @@ class _HistoryPageState extends State<HistoryPage> {
                         builder: (context, state) {
                           if (state is HistoryLoading ||
                               state is HistoryInitial) {
-                            return Center(
-                              child: CircularProgressIndicator(
-                                  color: colors.primary),
-                            );
+                            return const TripHistoryListSkeleton();
                           }
                           if (state is HistoryError) {
                             return Center(

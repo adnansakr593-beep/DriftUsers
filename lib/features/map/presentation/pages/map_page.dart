@@ -18,6 +18,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../shared/widgets/skeletons/skeletons.dart';
 import '../../domain/entities/route_result.dart';
 import '../../domain/usecases/get_route_usecase.dart';
 import '../../domain/usecases/reverse_geocode_usecase.dart';
@@ -194,11 +195,6 @@ class _MapPageState extends State<MapPage> {
     if (_ratingDialogShownFor.contains(trip.id)) return;
 
     _ratingDialogShownFor.add(trip.id);
-    // Capture the theme synchronously, at the correct map_page ancestor,
-    // before the async post-frame gap. Resolving Theme.of(context) only
-    // after the frame callback fires can race with Navigator/Overlay
-    // rebuilds triggered by the same trip-completion state change,
-    // producing a dialog with the wrong (default) DialogTheme/text style.
     final capturedTheme = Theme.of(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -427,6 +423,10 @@ class _MapPageState extends State<MapPage> {
                       child:
                           BlocBuilder<SavedLocationsCubit, SavedLocationsState>(
                         builder: (context, state) {
+                          if (state is SavedLocationsLoading ||
+                              state is SavedLocationsInitial) {
+                            return const SavedLocationListSkeleton();
+                          }
                           final locations = state is SavedLocationsLoaded
                               ? state.locations
                               : <SavedLocation>[];

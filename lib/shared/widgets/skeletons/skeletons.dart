@@ -169,3 +169,81 @@ class SavedLocationListSkeleton extends StatelessWidget {
     );
   }
 }
+
+class TripHistoryCardSkeleton extends StatelessWidget {
+  const TripHistoryCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return DriftShimmer(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: AppRadius.lg_,
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ShimmerBone(width: 70, height: 18, borderRadius: AppRadius.sm),
+                Spacer(),
+                ShimmerBone(width: 60, height: 11),
+              ],
+            ),
+            SizedBox(height: AppSpacing.md),
+            ShimmerBone(width: double.infinity, height: 12),
+            SizedBox(height: AppSpacing.sm),
+            ShimmerBone(width: 180, height: 12),
+            SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                ShimmerBone(width: 60, height: 20, borderRadius: AppRadius.sm),
+                SizedBox(width: AppSpacing.sm),
+                ShimmerBone(width: 60, height: 20, borderRadius: AppRadius.sm),
+                Spacer(),
+                ShimmerBone(width: 70, height: 18),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TripHistoryListSkeleton extends StatelessWidget {
+  final int count;
+  const TripHistoryListSkeleton({super.key, this.count = 4});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      itemCount: count,
+      itemBuilder: (_, __) => const TripHistoryCardSkeleton(),
+    );
+  }
+}
+
+class DriverGlassSkeletonCard extends StatelessWidget {
+  final double height;
+  const DriverGlassSkeletonCard({super.key, this.height = 90});
+
+  @override
+  Widget build(BuildContext context) {
+    return DriftShimmer(
+      child: Container(
+        margin: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.base, vertical: AppSpacing.sm),
+        height: height,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: AppRadius.xl_,
+        ),
+      ),
+    );
+  }
+}
