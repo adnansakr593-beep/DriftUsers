@@ -84,10 +84,6 @@ class TripsDataSourceImpl implements TripsDataSource {
         {'status': 'cancelled', 'acceptedBy': null},
       );
 
-      // If the ride has already been accepted, the driver is listening to
-      // the trips/{tripId} document, not ride_requests/{requestId}. Both
-      // must be updated so the driver is notified immediately and never
-      // gets stuck on a cancelled trip.
       if (tripId != null && tripId.isNotEmpty) {
         batch.update(
           _firestore.collection(AppConfig.tripsCollection).doc(tripId),
@@ -110,15 +106,7 @@ class TripsDataSourceImpl implements TripsDataSource {
 
   @override
   Stream<RiderActiveTripModel?> watchRideRequest(String requestId) {
-    // IMPORTANT: this stream stays subscribed to the ride_requests/{id}
-    // document for the entire lifetime of the "accepted" state. It only
-    // ever hands the caller a model whose `id` points at a real trip
-    // document once that trip document has actually been observed —
-    // never a one-shot query result that might race the Firestore
-    // transaction which creates the trip. This prevents the rider from
-    // getting permanently stuck if the trip document has not yet
-    // propagated at the exact moment the ride_request status flips to
-    // 'accepted'.
+
     return _firestore
         .collection(AppConfig.rideRequestsCollection)
         .doc(requestId)
@@ -132,11 +120,6 @@ class TripsDataSourceImpl implements TripsDataSource {
       final status = data['status'] as String? ?? '';
 
       if (status == 'accepted' || status == 'driverEnRoute') {
-        // Live-listen (not a one-shot get) on the linked trip document so
-        // that as soon as the trip write from the acceptance transaction
-        // becomes visible, this stream automatically re-emits with the
-        // correct trip id and full driver info — no matter how the two
-        // writes propagate relative to each other.
         return _firestore
             .collection(AppConfig.tripsCollection)
             .where('requestId', isEqualTo: requestId)
@@ -144,9 +127,7 @@ class TripsDataSourceImpl implements TripsDataSource {
             .snapshots()
             .map<RiderActiveTripModel?>((tripsSnap) {
           if (tripsSnap.docs.isEmpty) {
-            // Trip document hasn't propagated yet — keep the rider in an
-            // "accepted, waiting for trip details" holding state without
-            // losing the ride_request id.
+
             return RiderActiveTripModel.fromRequest(snap.id, data);
           }
           return RiderActiveTripModel.fromTrip(

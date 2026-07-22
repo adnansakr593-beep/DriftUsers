@@ -10,7 +10,7 @@ class AppButton extends StatelessWidget {
   final Color? textColor;
   final double? fontSize;
 
-  const AppButton({
+  const AppButton( {
     super.key,
     required this.text,
     this.icon,

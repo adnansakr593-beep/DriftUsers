@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:drift_app/features/trips/data/models/ride_active_trip_model.dart';
 import 'package:latlong2/latlong.dart';
@@ -7,6 +8,18 @@ import '../../../../core/logging/app_logger.dart';
 import '../../domain/repositories/trips_repository.dart';
 import '../datasources/trips_datasource.dart';
 import '../models/ride_request_model.dart';
+
+Stream<Either<Failure, T>> _asEither<T>(Stream<T> source) {
+  return source.transform<Either<Failure, T>>(
+    StreamTransformer<T, Either<Failure, T>>.fromHandlers(
+      handleData: (data, sink) => sink.add(Right(data)),
+      handleError: (error, stackTrace, sink) {
+        AppLogger.e('Trip stream error', error, stackTrace);
+        sink.add(Left(ServerFailure(error.toString())));
+      },
+    ),
+  );
+}
 
 class TripsRepositoryImpl implements TripsRepository {
   final TripsDataSource _dataSource;
@@ -79,39 +92,23 @@ class TripsRepositoryImpl implements TripsRepository {
   @override
   Stream<Either<Failure, RiderActiveTripModel?>> watchRideRequest(
       String requestId) {
-    return _dataSource
-        .watchRideRequest(requestId)
-        .map<Either<Failure, RiderActiveTripModel?>>((m) => Right(m))
-        .handleError(
-            (e) => Left<Failure, RiderActiveTripModel?>(ServerFailure(e.toString())));
+    return _asEither(_dataSource.watchRideRequest(requestId));
   }
 
   @override
   Stream<Either<Failure, RiderActiveTripModel?>> watchTripDoc(String tripId) {
-    return _dataSource
-        .watchTripDoc(tripId)
-        .map<Either<Failure, RiderActiveTripModel?>>((m) => Right(m))
-        .handleError(
-            (e) => Left<Failure, RiderActiveTripModel?>(ServerFailure(e.toString())));
+    return _asEither(_dataSource.watchTripDoc(tripId));
   }
 
   @override
   Stream<Either<Failure, RiderActiveTripModel?>> watchActiveTrip(
       String userId) {
-    return _dataSource
-        .watchActiveTrip(userId)
-        .map<Either<Failure, RiderActiveTripModel?>>((m) => Right(m))
-        .handleError(
-            (e) => Left<Failure, RiderActiveTripModel?>(ServerFailure(e.toString())));
+    return _asEither(_dataSource.watchActiveTrip(userId));
   }
 
   @override
   Stream<Either<Failure, List<RiderActiveTripModel>>> watchTripHistory(
       String userId) {
-    return _dataSource
-        .watchTripHistory(userId)
-        .map<Either<Failure, List<RiderActiveTripModel>>>((list) => Right(list))
-        .handleError((e) => Left<Failure, List<RiderActiveTripModel>>(
-            ServerFailure(e.toString())));
+    return _asEither(_dataSource.watchTripHistory(userId));
   }
 }

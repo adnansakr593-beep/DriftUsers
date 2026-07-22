@@ -12,7 +12,6 @@ class RiderActiveTripModel {
   final LatLng? userLocation;
   final LatLng? driverLocation;
 
-  // Driver info (populated after acceptance)
   final String? driverId;
   final String? driverName;
   final String? driverPhoto;
@@ -63,10 +62,6 @@ class RiderActiveTripModel {
         _ => status,
       };
 
-  /// Live ETA in whole minutes from the driver's current position to
-  /// whichever point matters for the current phase: the rider's pickup
-  /// point while en route/arrived, or the destination once in progress.
-  /// Recomputed on every location update pushed through the trip stream.
   static const double _assumedAvgSpeedKmh = 30.0;
 
   int? get etaMinutes {
@@ -87,7 +82,6 @@ class RiderActiveTripModel {
     return calc.as(LengthUnit.Kilometer, driverLocation!, target);
   }
 
-  /// Built from a ride_requests document (before acceptance)
   factory RiderActiveTripModel.fromRequest(
       String id, Map<String, dynamic> data) {
     final userGeo = data['userLocation'] as GeoPoint?;
@@ -111,7 +105,6 @@ class RiderActiveTripModel {
     );
   }
 
-  /// Built from a trips document (after acceptance, and for trip history)
   factory RiderActiveTripModel.fromTrip(
       String tripId, Map<String, dynamic> data) {
     final originGeo = data['originLocation'] as GeoPoint?;

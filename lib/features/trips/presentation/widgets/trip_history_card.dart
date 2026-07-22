@@ -1,4 +1,5 @@
 import 'package:drift_app/features/trips/data/models/ride_active_trip_model.dart';
+import 'package:drift_app/features/trips/presentation/widgets/history_mini_chip.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
@@ -118,77 +119,39 @@ class TripHistoryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              _MiniChip(
-                icon: Icons.straighten_rounded,
-                label: '${trip.distanceKm.toStringAsFixed(1)} km',
-              ),
-              const SizedBox(width: 8),
-              _MiniChip(
-                icon: Icons.timer_outlined,
-                label: '${trip.durationMin.toStringAsFixed(0)} min',
-              ),
-              const SizedBox(width: 8),
-              if (trip.hasDriver)
-                Expanded(
-                  child: _MiniChip(
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                if (trip.hasDriver)
+                  MiniChip(
                     icon: Icons.person_rounded,
                     label: trip.driverName ?? 'Driver',
                     truncate: true,
                   ),
+                const SizedBox(width: 12),
+                if (trip.driverRatingSubmitted) ...[
+                  MiniChip(
+                      icon: Icons.star,
+                      label:
+                          '${trip.driverRatingByRider!.toStringAsFixed(1)} ⭐'),
+                ],
+                if (!trip.driverRatingSubmitted) ...[
+                  const MiniChip(icon: Icons.star, label: 'N ⭐'),
+                ],
+                const SizedBox(
+                  width: 13,
                 ),
-              const Spacer(),
-              Text(
-                'EGP ${trip.offeredPrice.toStringAsFixed(0)}',
-                style: const TextStyle(
-                  color: Color(0xFF00C9A7),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  fontFamily: AppConfig.fontFamily,
+                Text(
+                  'EGP ${trip.offeredPrice.toStringAsFixed(0)}',
+                  style: const TextStyle(
+                    color: Color(0xFF00C9A7),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                    fontFamily: AppConfig.fontFamily,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MiniChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool truncate;
-  const _MiniChip(
-      {required this.icon, required this.label, this.truncate = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final c = colors.onSurface.withOpacity(0.6);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: c.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 11, color: c),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: truncate ? TextOverflow.ellipsis : TextOverflow.clip,
-              style: TextStyle(
-                color: c,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                fontFamily: AppConfig.fontFamily,
-              ),
+              ],
             ),
           ),
         ],

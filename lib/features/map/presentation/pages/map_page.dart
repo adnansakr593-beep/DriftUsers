@@ -4,11 +4,11 @@ import 'package:drift_app/features/map/presentation/widgets/eta_pill.dart';
 import 'package:drift_app/features/map/presentation/widgets/glass_icon_button.dart';
 import 'package:drift_app/features/map/presentation/widgets/loading_pill.dart';
 import 'package:drift_app/features/map/presentation/widgets/map_marker.dart';
+import 'package:drift_app/features/map/presentation/widgets/show_rating_dialog.dart';
 import 'package:drift_app/features/saved_location/domain/entities/saved_location.dart';
 import 'package:drift_app/features/saved_location/presentation/cubits/saved_locations_cubit.dart';
 import 'package:drift_app/features/saved_location/presentation/pages/add_location_page.dart';
 import 'package:drift_app/features/saved_location/presentation/widgets/saved_location_options_dialog.dart';
-import 'package:drift_app/features/trips/presentation/widgets/reating_dialog.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -53,15 +53,11 @@ class _MapPageState extends State<MapPage> {
   late final SavedLocationsCubit _savedLocationsCubit;
   late final TripCubit _tripCubit;
 
-  // Live driver-to-rider (or driver-to-destination) route, refreshed as
-  // the driver's GPS position streams in through the trip document.
   RouteResult? _driverRoute;
   LatLng? _driverRouteLastFetchedFrom;
   bool _fetchingDriverRoute = false;
 
-  // Tracks which completed trip ids already triggered the rating dialog
-  // in this session, so the dialog is never shown twice for the same trip.
-  final Set<String> _ratingDialogShownFor = {};
+  final Set<String> ratingDialogShownFor = {};
 
   @override
   void initState() {
@@ -87,16 +83,9 @@ class _MapPageState extends State<MapPage> {
     setState(() => _mapReady = true);
   }
 
-  /// Returns a human-readable "lat, lng" fallback string used whenever a
-  /// real address cannot be resolved. This is shown to the rider AND to
-  /// the driver instead of any generic placeholder text.
   String _coordsString(LatLng point) =>
       '${point.latitude.toStringAsFixed(5)}, ${point.longitude.toStringAsFixed(5)}';
 
-  /// Resolves a real, human-readable address for [point] via reverse
-  /// geocoding. Falls back to the raw coordinates if reverse geocoding
-  /// fails or returns an empty result — never a generic label like
-  /// "Selected Location" or "Destination".
   Future<String> _resolveAddressOrCoords(LatLng point) async {
     try {
       final result =
@@ -112,9 +101,6 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _goToSaved(SavedLocation loc) async {
     final point = LatLng(loc.lat, loc.lng);
-    // The driver must always see the real resolved address, never the
-    // rider's custom label. Prefer the address already stored alongside
-    // the saved location; if it's missing, resolve it live.
     final actualAddress = loc.address.trim().isNotEmpty
         ? loc.address
         : await _resolveAddressOrCoords(point);
@@ -122,8 +108,6 @@ class _MapPageState extends State<MapPage> {
       destination: point,
       destinationName: actualAddress,
     );
-    // The rider still sees their own custom label in the search bar, but
-    // the trip sheet also tracks the real address for submission.
     _tripSheetKey.currentState
         ?.prefillSearch(loc.name, actualAddress: actualAddress);
   }
@@ -185,29 +169,6 @@ class _MapPageState extends State<MapPage> {
       _driverRouteLastFetchedFrom = null;
     });
   }
-
-  // changed _maybeShowRatingDialog:
-  void _maybeShowRatingDialog(TripState tripState) {
-    if (tripState is! TripCompleted) return;
-    final trip = tripState.trip;
-    if (!trip.hasDriver) return;
-    if (trip.driverRatingSubmitted) return;
-    if (_ratingDialogShownFor.contains(trip.id)) return;
-
-    _ratingDialogShownFor.add(trip.id);
-    final capturedTheme = Theme.of(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ratingDialog(
-        context,
-        tripId: trip.id,
-        driverId: trip.driverId!,
-        driverName: trip.driverName ?? 'your driver',
-        theme: capturedTheme,
-      );
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final bottomPad = context.bottomPadding;
@@ -270,7 +231,8 @@ class _MapPageState extends State<MapPage> {
                       driverLocation: driverLoc, target: target);
                 }
 
-                _maybeShowRatingDialog(tripState);
+                maybeShowRatingDialog(
+                    tripState, ratingDialogShownFor, mounted, context);
               },
             ),
           ],

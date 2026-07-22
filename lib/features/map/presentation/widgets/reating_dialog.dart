@@ -4,6 +4,8 @@ import 'package:drift_app/shared/widgets/app_button.dart';
 import 'package:drift_app/shared/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
 
+const Color kAppDialogBarrierColor = Color(0xCC010E1F);
+
 Future<void> ratingDialog(
   BuildContext context, {
   required String tripId,
@@ -14,18 +16,13 @@ Future<void> ratingDialog(
   double selected = 5;
   bool submitting = false;
 
-  // Capture the theme synchronously at the call site (or use the one
-  // passed in from the caller). Resolving Theme.of(context) lazily
-  // inside the showDialog builder can race with Navigator/Overlay
-  // rebuilds triggered by the same trip-completion state change that
-  // opens this dialog, causing it to fall back to a default (unstyled)
-  // theme instead of the app's actual theme. Wrapping the dialog content
-  // explicitly in this captured Theme removes that race entirely.
   final resolvedTheme = theme ?? Theme.of(context);
 
   await showDialog(
     context: context,
     barrierDismissible: false,
+    barrierColor: kAppDialogBarrierColor,
+    useRootNavigator: false,
     builder: (dialogContext) {
       return Theme(
         data: resolvedTheme,
@@ -35,9 +32,10 @@ Future<void> ratingDialog(
             return StatefulBuilder(
               builder: (context, setState) {
                 return Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 200, horizontal: 25),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 240, horizontal: 25),
                   child: GlassContainer(
+                    height: 55,
                     border: Border.all(
                         color: colors.onSurface.withOpacity(0.3), width: 2),
                     padding: const EdgeInsets.symmetric(
@@ -52,13 +50,13 @@ Future<void> ratingDialog(
                             style: TextStyle(
                               fontFamily: fontFamily,
                               color: colors.onSurface,
-                              fontSize: 18,
+                              fontSize: 22,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                         const SizedBox(
-                          height: 5,
+                          height: 1,
                         ),
                         Text(
                           'How was this Driver?',
@@ -88,8 +86,14 @@ Future<void> ratingDialog(
                           }),
                         ),
                         if (submitting) ...[
-                          const SizedBox(height: 12),
-                          const CircularProgressIndicator(strokeWidth: 2),
+                          const SizedBox(height: 5),
+                          Text(
+                            'Submitting......',
+                            style: TextStyle(
+                              color: colors.onSurface.withOpacity(0.6),
+                              fontFamily: fontFamily,
+                            ),
+                          ),
                         ],
                         const SizedBox(
                           height: 2,
@@ -127,8 +131,7 @@ Future<void> ratingDialog(
                                           debugPrint(e.toString());
 
                                           if (dialogContext.mounted) {
-                                            ScaffoldMessenger.of(
-                                                    dialogContext)
+                                            ScaffoldMessenger.of(dialogContext)
                                                 .showSnackBar(
                                               const SnackBar(
                                                 content: Text(

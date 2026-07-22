@@ -1,4 +1,5 @@
 import 'package:drift_app/features/map/data/models/mode_info.dart';
+import 'package:drift_app/features/map/presentation/widgets/confirme_and_cancle.dart';
 import 'package:drift_app/features/map/presentation/widgets/route_info.dart';
 import 'package:drift_app/features/map/presentation/widgets/search_bar.dart';
 import 'package:drift_app/features/map/presentation/widgets/start_button.dart';
@@ -52,16 +53,7 @@ class TripBottomSheetState extends State<TripBottomSheet>
 
   final TextEditingController citySearchController = TextEditingController();
   bool _showSuggestions = false;
-
-  /// The rider-facing label shown in the search bar. This may be a custom
-  /// label (e.g. a saved location's name) and is never sent to Firestore
-  /// as the destination name.
   String? selectedCity;
-
-  /// The real, resolved destination address. This is always what gets
-  /// submitted with the ride request so the driver sees the actual
-  /// address/place name, never a rider-defined custom label or a generic
-  /// placeholder.
   String? destinationActualAddress;
 
   double price = 0;
@@ -147,8 +139,6 @@ class TripBottomSheetState extends State<TripBottomSheet>
   void selectPlace(PlaceSuggestion place) {
     setState(() {
       selectedCity = place.shortName;
-      // displayName from geocoding is the real, full address — always
-      // prefer it as the actual destination address.
       destinationActualAddress = place.displayName.trim().isNotEmpty
           ? place.displayName
           : place.shortName;
@@ -217,9 +207,6 @@ class TripBottomSheetState extends State<TripBottomSheet>
       return;
     }
 
-    // The driver must always see the real, resolved destination address.
-    // Never fall back to the rider's custom label or a generic placeholder
-    // — if no real address was resolved, fall back to coordinates.
     final resolvedDestinationName = (destinationActualAddress != null &&
             destinationActualAddress!.trim().isNotEmpty)
         ? destinationActualAddress!
@@ -243,12 +230,6 @@ class TripBottomSheetState extends State<TripBottomSheet>
 
     _expandSheet();
   }
-
-  /// Prefills the rider-facing search bar. [cityName] is what the rider
-  /// sees (may be a custom label such as a saved location's name).
-  /// [actualAddress], when provided, is the real resolved address that
-  /// will be submitted with the ride request; if omitted, [cityName] is
-  /// used for both.
   void prefillSearch(String cityName, {String? actualAddress}) {
     setState(() {
       selectedCity = cityName;
@@ -256,48 +237,6 @@ class TripBottomSheetState extends State<TripBottomSheet>
       citySearchController.text = cityName;
       _showSuggestions = false;
     });
-  }
-
-  Future<void> _confirmAndCancel() async {
-    final colors = Theme.of(context).colorScheme;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(
-          'Cancel trip?',
-          style: TextStyle(
-              color: colors.onSurface,
-              fontFamily: AppConfig.fontFamily,
-              fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          'Are you sure you want to cancel this trip?',
-          style: TextStyle(
-              color: colors.onSurface.withOpacity(0.7),
-              fontFamily: AppConfig.fontFamily),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text('No',
-                style: TextStyle(
-                    color: colors.onSurface, fontFamily: AppConfig.fontFamily)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Yes, Cancel',
-                style: TextStyle(
-                    color: Colors.redAccent, fontFamily: AppConfig.fontFamily)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true) {
-      await _tripCubit.cancelRequest();
-    }
   }
 
   String get hintText => switch (selectedMode) {
@@ -355,7 +294,8 @@ class TripBottomSheetState extends State<TripBottomSheet>
               alignment: Alignment.bottomCenter,
               child: RiderActiveTripSheet(
                 trip: trip,
-                onCancel: _confirmAndCancel,
+                onCancel: () =>
+                    showCancelRideConfirm(context, colors, _tripCubit),
                 tripState: tripState,
               ),
             );
@@ -458,7 +398,8 @@ class TripBottomSheetState extends State<TripBottomSheet>
                                 price: price,
                                 mode: modeInfo[selectedMode]!,
                                 isLoading: tripState is TripLoading,
-                                onCancel: _confirmAndCancel,
+                                onCancel: () => showCancelRideConfirm(
+                                    context, colors, _tripCubit),
                               )
                             else
                               StartTripButton(

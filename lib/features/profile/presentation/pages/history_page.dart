@@ -33,8 +33,26 @@ class _HistoryPageState extends State<HistoryPage> {
   void initState() {
     super.initState();
     _historyCubit = sl<HistoryCubit>();
+    _startWatching();
+  }
+
+  void _startWatching() {
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid != null) _historyCubit.startWatching(uid);
+    if (uid != null && uid.isNotEmpty) {
+      _historyCubit.startWatching(uid);
+      return;
+    }
+
+    FirebaseAuth.instance.authStateChanges().firstWhere((u) => u != null).then(
+      (user) {
+        if (!mounted || user == null) return;
+        _historyCubit.startWatching(user.uid);
+      },
+      onError: (_) {
+        if (!mounted) return;
+        _historyCubit.startWatching('');
+      },
+    );
   }
 
   @override
@@ -48,9 +66,8 @@ class _HistoryPageState extends State<HistoryPage> {
     final colors = context.colors;
 
     return BlocProvider.value(
-      value: _historyCubit,
-      child: Stack(
-        children: [
+        value: _historyCubit,
+        child: Stack(children: [
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -64,14 +81,12 @@ class _HistoryPageState extends State<HistoryPage> {
                 ],
               ),
             ),
-          ),
-          Scaffold(
-            backgroundColor: Colors.transparent,
-            body: Column(
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: GlassContainer(
+            child: Scaffold(
+              backgroundColor: Colors.transparent.withOpacity(0.3),
+              body: Column(
+                children: [
+                  GlassContainer(
+                    width: double.infinity,
                     height: 250,
                     bottom: BorderSide(
                         color: colors.onSurface.withOpacity(0.4), width: 1.5),
@@ -139,61 +154,78 @@ class _HistoryPageState extends State<HistoryPage> {
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 15),
-                Expanded(
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: GlassContainer(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      top: BorderSide(
-                          color: colors.onSurface.withOpacity(0.4), width: 1.5),
-                      right: BorderSide(
-                          color: colors.onSurface.withOpacity(0.4), width: 1.5),
-                      left: BorderSide(
-                          color: colors.onSurface.withOpacity(0.4), width: 1.5),
-                      child: BlocBuilder<HistoryCubit, HistoryState>(
-                        builder: (context, state) {
-                          if (state is HistoryLoading ||
-                              state is HistoryInitial) {
-                            return const TripHistoryListSkeleton();
-                          }
-                          if (state is HistoryError) {
-                            return Center(
-                              child: Text(
-                                state.message,
-                                style: TextStyle(color: colors.onSurface),
-                              ),
-                            );
-                          }
-                          final trips =
-                              (state as HistoryLoaded).trips.where((t) {
-                            if (_selectedFilter == 'All') return true;
-                            final mode = _filterToTripMode[_selectedFilter];
-                            return t.tripMode == mode;
-                          }).toList();
+                  const SizedBox(height: 15),
+                  Expanded(
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: GlassContainer(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        top: BorderSide(
+                            color: colors.onSurface.withOpacity(0.4),
+                            width: 1.5),
+                        right: BorderSide(
+                            color: colors.onSurface.withOpacity(0.4),
+                            width: 1.5),
+                        left: BorderSide(
+                            color: colors.onSurface.withOpacity(0.4),
+                            width: 1.5),
+                        child: BlocBuilder<HistoryCubit, HistoryState>(
+                          builder: (context, state) {
+                            if (state is HistoryLoading ||
+                                state is HistoryInitial) {
+                              return const TripHistoryListSkeleton();
+                            }
+                            if (state is HistoryError) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 24),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        state.message,
+                                        textAlign: TextAlign.center,
+                                        style:
+                                            TextStyle(color: colors.onSurface),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      AppButton(
+                                        text: 'Retry',
+                                        onTap: _startWatching,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+                            final trips =
+                                (state as HistoryLoaded).trips.where((t) {
+                              if (_selectedFilter == 'All') return true;
+                              final mode = _filterToTripMode[_selectedFilter];
+                              return t.tripMode == mode;
+                            }).toList();
 
-                          if (trips.isEmpty) {
-                            return _buildEmptyState(colors);
-                          }
-                          return ListView.builder(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            itemCount: trips.length,
-                            itemBuilder: (_, i) =>
-                                TripHistoryCard(trip: trips[i]),
-                          );
-                        },
+                            if (trips.isEmpty) {
+                              return _buildEmptyState(colors);
+                            }
+                            return ListView.builder(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 12),
+                              itemCount: trips.length,
+                              itemBuilder: (_, i) =>
+                                  TripHistoryCard(trip: trips[i]),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ],
-      ),
-    );
+        ]));
   }
 
   Widget _buildEmptyState(ColorScheme colors) {
@@ -259,9 +291,21 @@ class _FilterButton extends StatelessWidget {
         margin: const EdgeInsets.only(right: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? colors.primary : colors.surface,
-          borderRadius: BorderRadius.circular(20),
-        ),
+            borderRadius: BorderRadius.circular(20),
+            color: isSelected
+                ? colors.onSurface.withOpacity(0.3)
+                : Colors.white.withOpacity(0.05),
+            //color: Colors.white.withOpacity(0.05),
+            border: Border.all(
+              color: colors.onSurface.withOpacity(0.6),
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.background.withOpacity(0.5),
+                blurStyle: BlurStyle.inner,
+              )
+            ]),
         child: Text(
           text,
           style: TextStyle(

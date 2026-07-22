@@ -1,7 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/utils/extensions.dart';
@@ -25,7 +24,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   void initState() {
     super.initState();
     _cubit = sl<EmailVerificationCubit>();
-    _cubit.sendVerificationEmail();
     _cubit.startAutoPolling();
   }
 
@@ -33,12 +31,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   void dispose() {
     _cubit.close();
     super.dispose();
-  }
-
-  Future<void> _logout() async {
-    await FirebaseAuth.instance.signOut();
-    if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, SignInPage.id, (r) => false);
   }
 
   @override
@@ -71,8 +63,9 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
               builder: (context, state) {
                 final sending = state is EmailVerificationSending;
                 final checking = state is EmailVerificationChecking;
-                final cooldown =
-                    state is EmailVerificationCooldown ? state.secondsRemaining : 0;
+                final cooldown = state is EmailVerificationCooldown
+                    ? state.secondsRemaining
+                    : 0;
 
                 return SingleChildScrollView(
                   child: Padding(
@@ -123,8 +116,9 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                                     ? 'Checking...'
                                     : "I've verified — Continue",
                                 isLoading: checking,
-                                onTap:
-                                    checking ? null : () => _cubit.checkVerification(),
+                                onTap: checking
+                                    ? null
+                                    : () => _cubit.checkVerification(),
                               ),
                               const SizedBox(height: 12),
                               AppButton(
@@ -144,7 +138,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                         const SizedBox(height: 16),
                         Center(
                           child: TextButton(
-                            onPressed: _logout,
+                            onPressed: () => Navigator.pushReplacementNamed(
+                                context, SignInPage.id),
                             child: Text(
                               'Use a different account',
                               style: TextStyle(

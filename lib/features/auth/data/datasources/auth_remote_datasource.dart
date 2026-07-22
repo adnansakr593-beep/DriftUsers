@@ -66,12 +66,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         password: password,
       );
       await credential.user!.updateDisplayName(displayName);
-      // A brand-new password account is never verified — send the
-      // verification email immediately as part of sign-up so the rider
-      // is never left in a state with no verification email sent.
       try {
         await credential.user!.sendEmailVerification();
-      } catch (_) {}
+      } catch (e, st) {
+        AppLogger.e(
+            'Initial sendEmailVerification failed during signUp', e, st);
+      }
       return _createUserDocument(credential.user!, displayName: displayName);
     } on FirebaseAuthException catch (e) {
       throw AuthException(code: e.code, message: _authErrorMessage(e.code));
@@ -135,8 +135,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
   }
 
-
-
   @override
   Future<void> sendEmailVerification() async {
     final user = _auth.currentUser;
@@ -147,6 +145,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       await user.sendEmailVerification();
     } on FirebaseAuthException catch (e) {
+      AppLogger.e('sendEmailVerification (manual) failed', e.code);
       throw AuthException(code: e.code, message: _authErrorMessage(e.code));
     }
   }

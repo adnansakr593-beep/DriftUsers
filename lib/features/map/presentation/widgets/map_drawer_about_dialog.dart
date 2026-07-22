@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/glass_container.dart';
+import '../widgets/reating_dialog.dart' show kAppDialogBarrierColor;
 
 void showMapDrawerAboutDialog(BuildContext context, ColorScheme colors) {
   showDialog(
     context: context,
+    barrierColor: kAppDialogBarrierColor,
+    useRootNavigator: false,
     builder: (dialogContext) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 190, horizontal: 25),
       child: GlassContainer(
@@ -47,7 +50,7 @@ void showMapDrawerAboutDialog(BuildContext context, ColorScheme colors) {
             const SizedBox(height: 29),
             AppButton(
               text: 'OK',
-              onTap: () => Navigator.pop(context),
+              onTap: () => Navigator.pop(dialogContext),
             ),
           ],
         ),
