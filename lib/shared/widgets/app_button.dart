@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/config/app_config.dart';
+import 'glass_loader.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -10,7 +11,7 @@ class AppButton extends StatelessWidget {
   final Color? textColor;
   final double? fontSize;
 
-  const AppButton( {
+  const AppButton({
     super.key,
     required this.text,
     this.icon,
@@ -47,13 +48,9 @@ class AppButton extends StatelessWidget {
         ),
         child: isLoading
             ? Center(
-                child: SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: textColor ?? colors.onSurface,
-                  ),
+                child: GlassLoadingIndicator(
+                  size: 22,
+                  color: textColor ?? colors.onSurface,
                 ),
               )
             : Row(

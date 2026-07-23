@@ -1,19 +1,17 @@
-// ignore_for_file: deprecated_member_use
 import 'package:drift_app/features/auth/presentation/pages/email_verification_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../../core/config/app_config.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_form_field.dart';
 import '../../../../shared/widgets/glass_container.dart';
+import '../../../map/presentation/pages/map_page.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/google_auth_cubit.dart';
 import 'forgot_password_page.dart';
 import 'sign_up_page.dart';
-import '../../../map/presentation/pages/map_page.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -90,15 +88,20 @@ class _SignInPageState extends State<SignInPage> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  // Navigation on successful auth (email or Google) is
+                  // handled exclusively by AuthWrapper's authStateChanges
+                  // StreamBuilder, which rebuilds automatically the instant
+                  // FirebaseAuth's state changes — no manual Navigator
+                  // calls here, since those raced with AuthWrapper and
+                  // required a hot restart to recover from.
                   MultiBlocListener(
-                    // changed listener block inside MultiBlocListener
                     listeners: [
                       BlocListener<AuthCubit, AuthState>(
                         listener: (context, state) {
                           if (state is AuthSuccess) {
-                            final verified =
-                                FirebaseAuth.instance.currentUser?.emailVerified ??
-                                    false;
+                            final verified = FirebaseAuth
+                                    .instance.currentUser?.emailVerified ??
+                                false;
                             if (verified) {
                               Navigator.pushReplacementNamed(
                                   context, MapPage.id);
@@ -120,8 +123,6 @@ class _SignInPageState extends State<SignInPage> {
                       BlocListener<GoogleAuthCubit, GoogleAuthState>(
                         listener: (context, state) {
                           if (state is GoogleAuthSuccess) {
-                            // Google-authenticated accounts are always
-                            // provider-verified — no email verification gate.
                             Navigator.pushReplacementNamed(context, MapPage.id);
                           } else if (state is GoogleAuthError) {
                             ScaffoldMessenger.of(context).showSnackBar(

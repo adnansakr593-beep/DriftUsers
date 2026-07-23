@@ -4,6 +4,7 @@ import 'package:drift_app/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:drift_app/features/map/presentation/pages/map_page.dart';
 import 'package:drift_app/shared/services/fcm_service.dart';
 import 'package:drift_app/shared/services/presence_service.dart';
+import 'package:drift_app/shared/widgets/glass_loader.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -92,13 +93,7 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          final colors = Theme.of(context).colorScheme;
-          return Scaffold(
-            backgroundColor: colors.background,
-            body: Center(
-              child: CircularProgressIndicator(color: colors.primary),
-            ),
-          );
+          return const GlassLoadingScreen();
         }
 
         final user = snapshot.data;
@@ -112,13 +107,7 @@ class _AuthWrapperState extends State<AuthWrapper> with WidgetsBindingObserver {
 
         if (_checkedForUid != user.uid) {
           _refreshVerification(user);
-          final colors = Theme.of(context).colorScheme;
-          return Scaffold(
-            backgroundColor: colors.background,
-            body: Center(
-              child: CircularProgressIndicator(color: colors.primary),
-            ),
-          );
+          return const GlassLoadingScreen();
         }
 
         if (_emailVerified == false) {
