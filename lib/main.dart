@@ -15,7 +15,6 @@ import 'features/auth/presentation/pages/sign_up_page.dart';
 import 'features/auth/presentation/pages/forgot_password_page.dart';
 import 'features/map/presentation/pages/map_page.dart';
 import 'features/profile/presentation/cubit/profile_cubit.dart';
-// added import
 import 'package:drift_app/features/auth/presentation/pages/email_verification_page.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +39,6 @@ class DriftApp extends StatelessWidget {
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, themeState) {
           return MaterialApp(
-            title: 'Drift',
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
             themeMode: themeState.themeMode,

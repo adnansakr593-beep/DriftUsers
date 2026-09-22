@@ -223,3 +223,16 @@ exports.onTripCreated = functions.firestore
     );
     return null;
   });
+
+await db.runTransaction(async (transaction) => {
+  const tripDoc = await transaction.get(tripRef);
+  
+  if (tripDoc.data().status !== 'pending') {
+    throw new Error('Trip already accepted');
+  }
+  
+  transaction.update(tripRef, {
+    status: 'accepted',
+    driverId: driverId,
+  });
+});
